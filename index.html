@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=15">
 </head>
 <body>
 <div class="wrap">
@@ -18,8 +18,14 @@
     <div class="badge"><i></i>Everyone plays on their own phone</div>
     <h1>Game night,<br><span>on every phone.</span></h1>
     <p>Create a room, share the code, and the whole group is in. No app, no sign-up.</p>
+    <a class="card game" id="rejoin" style="display:none;margin-bottom:14px">
+      <div class="tile">↩</div>
+      <div><h3>Back to your game</h3><p id="rejoinText"></p></div>
+      <span class="go">→</span>
+    </a>
+    <label class="label" for="hubCode">Joining a friend? Enter their room code</label>
     <div class="joinbar">
-      <input id="hubCode" type="text" maxlength="5" placeholder="Got a room code?" autocomplete="off" aria-label="Room code">
+      <input id="hubCode" type="text" maxlength="5" placeholder="e.g. K8BKZ" autocomplete="off">
       <button id="hubJoin">Join room</button>
     </div>
     <p class="err" id="hubErr" style="margin-bottom:0"></p>
@@ -70,23 +76,31 @@
   </div>
   <p class="foot">Built by Roystan Passanha</p>
 </div>
-<script src="facets.js?v=14"></script>
+<script src="facets.js?v=15"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-<script src="net.js?v=14"></script>
+<script src="net.js?v=15"></script>
 <script>
 const PAGES = { charades: "charades.html", mafia: "mafia.html", imposter: "imposter.html", truth: "truth.html", sketch: "sketch.html", heads: "heads.html", trivia: "trivia.html" };
+const PAGES_OK = p => Object.values(PAGES).includes(p);
 const codeIn = document.getElementById("hubCode"), err = document.getElementById("hubErr");
 function hubJoin() {
   const code = codeIn.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
-  if (code.length !== 5) { err.textContent = "Room codes have 5 characters."; return; }
+  if (code.length !== 5) { err.textContent = "Room codes are 5 letters or numbers, like K8BKZ. Ask the host to read theirs out."; return; }
   err.textContent = "Looking for room " + code + "…";
   fetch(Net.db + "/r/" + code + "/state.json").then(r => r.json()).then(d => {
     const s = d && d.j ? JSON.parse(d.j) : null;
-    if (!s || !PAGES[s.game]) { err.textContent = "No room with code " + code + ". Check it with the host."; return; }
+    if (!s || !PAGES[s.game]) { err.textContent = "No room with code " + code + ". Check it with the host, or ask them to send the invite link."; return; }
     location.href = PAGES[s.game] + "?room=" + code;
-  }).catch(() => { err.textContent = "Couldn't reach the server. Check your connection."; });
+  }).catch(() => { err.textContent = "Couldn't reach the server. Check your internet connection and tap Join room again."; });
 }
 document.getElementById("hubJoin").onclick = hubJoin;
+try {
+  const last = JSON.parse(localStorage.getItem("gn_last") || "null");
+  if (last && last.code && PAGES_OK(last.page) && Date.now() - last.t < 3 * 3600e3) {
+    const a = document.getElementById("rejoin"); a.href = last.page + "?room=" + last.code; a.style.display = "";
+    document.getElementById("rejoinText").textContent = last.game + " · Room " + last.code;
+  }
+} catch (e) {}
 codeIn.addEventListener("keydown", e => { if (e.key === "Enter") hubJoin(); });
 if (window.gsap) {
   gsap.from(".nav", { y: -20, opacity: 0, duration: 0.6, ease: "power3.out" });

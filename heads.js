@@ -39,7 +39,7 @@ Room.init({
   id: "heads", title: "Forehead 🤳", sub: "Hold the phone on your forehead. The group gives clues, you guess as many as you can.",
   allowNoPhone: false, settings: ["cat", "secs", "rounds"],
   defaults: { cat: "mixed", secs: 60, rounds: 1, order: [], ti: 0, round: 1, holder: null, deck: [], idx: 0, res: [], startAt: 0, endAt: 0, turnN: 0 },
-  canStart() { return G.players.length < 2 ? "Need at least 2 players." : null; },
+  canStart() { return need(2); },
   begin() { G.order = shuffle(G.players); G.ti = 0; G.round = 1; G.turnN = 0; setupTurn(); },
   onJoin(name) { if (G.phase !== "lobby" && !G.order.includes(name)) G.order.push(name); },
   liveNote() { return "round " + G.round + " of " + G.rounds; },
@@ -91,7 +91,7 @@ Room.init({
       $("#tallyTitle").textContent = (mine ? "You" : G.holder) + " got " + good;
       $("#tallySub").textContent = G.res.length - good + " passed";
       const box = $("#tallyList"); box.innerHTML = "";
-      if (!G.res.length) box.appendChild(el("div", "score", "No cards played"));
+      if (!G.res.length) box.appendChild(el("div", "score", "No cards played. Tilt the phone down, or tap Correct, to score."));
       G.res.forEach((r, i) => { const d = el("div", "score"); d.appendChild(el("span", r ? "tally-ok" : "tally-no", G.deck[i].w)); d.appendChild(el("b", "", r ? "✓" : "✗")); box.appendChild(d); });
       const last = G.ti + 1 >= G.order.length && G.round >= G.rounds;
       $("#nextUp").textContent = last ? "See final scores" : "Next player";

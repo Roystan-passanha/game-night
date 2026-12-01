@@ -27,7 +27,7 @@ function show(id) {
   document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === id));
   const s = document.getElementById(id);
   if (window.gsap && s) {
-    gsap.fromTo(s, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out", clearProps: "transform,opacity" });
+    gsap.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out", clearProps: "opacity" });
     const kids = s.querySelectorAll(".pop");
     if (kids.length) gsap.fromTo(kids, { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(2)", stagger: 0.06, clearProps: "transform,opacity" });
   }
@@ -41,19 +41,20 @@ const withChat = t => t + (GAME.chat ? "," + topicC() : "") + (GAME.draw ? "," +
 
 const HOME_HTML = `
 <section id="s-home" class="screen active">
+  <p class="steps" id="homeSteps"></p>
   <h1 id="gTitle"></h1>
   <p class="sub" id="gSub"></p>
   <div class="card">
-    <div class="label">Your name</div>
+    <label class="label" for="meIn">Your name</label>
     <div class="row"><input id="meIn" type="text" maxlength="16" placeholder="Type your name" autocomplete="off"></div>
   </div>
   <div id="homeRoom" class="stack" style="display:none"><button class="btn-big" id="joinBtn">Join room</button></div>
   <div id="homeMain" class="stack">
     <button class="btn-big" id="createBtn">Create a room</button>
     <div class="card">
-      <div class="label">Have a room code?</div>
+      <label class="label" for="codeIn">Joining a friend? Enter their room code</label>
       <div class="row">
-        <input id="codeIn" type="text" maxlength="5" placeholder="CODE" autocomplete="off" style="text-transform:uppercase">
+        <input id="codeIn" type="text" maxlength="5" placeholder="e.g. K8BKZ" autocomplete="off" style="text-transform:uppercase">
         <button id="joinCodeBtn">Join</button>
       </div>
     </div>
@@ -62,6 +63,7 @@ const HOME_HTML = `
 </section>
 <section id="s-wait" class="screen center"><h2 id="waitMsg">Connecting to room…</h2><p class="sub" id="waitSub"></p></section>
 <section id="s-lobby" class="screen">
+  <p class="steps" id="lobbySteps"></p>
   <div class="center">
     <div class="label">Room code</div>
     <div class="code pop" id="roomCode"></div>
@@ -71,16 +73,21 @@ const HOME_HTML = `
   <div class="card" style="margin-top:14px">
     <div class="label">Players <span id="playerCount"></span></div>
     <div id="chips" class="chips" style="margin-top:0"></div>
-    <div class="row host-only" id="addRow" style="margin-top:12px">
-      <input id="nameIn" type="text" maxlength="16" placeholder="Add someone without a phone" autocomplete="off">
-      <button id="addBtn">Add</button>
+    <p class="hint" id="lobbyEmpty"></p>
+    <div class="host-only" id="addRow" style="margin-top:14px">
+      <label class="label" for="nameIn">Someone without a phone? Add their name</label>
+      <div class="row">
+        <input id="nameIn" type="text" maxlength="16" placeholder="e.g. Grandma" autocomplete="off">
+        <button id="addBtn">Add</button>
+      </div>
     </div>
   </div>
   <p class="sub center guest-only" id="lobbyWait"></p>
   <div class="host-only">
+    <p class="steps">Step 3 of 3 · Set up and start</p>
     <div id="settingsSlot"></div>
     <button class="btn-big btn-ghost" id="botBtn" style="display:none;margin-bottom:12px">Add a bot player 🤖</button>
-    <p class="err" id="setupErr"></p>
+    <p class="why" id="setupErr"></p>
     <button class="btn-big" id="startBtn">Start game</button>
   </div>
 </section>`;
@@ -94,7 +101,7 @@ const END_HTML = `
 </section>
 <div id="liveCard" style="display:none;margin-top:18px">
   <div class="card"><div class="label">Live scores <span id="liveTurn"></span></div><div id="liveScores"></div></div>
-  <button class="btn-big btn-ghost host-only" id="finish">End game and crown the winner</button>
+  <button class="btn-big btn-red host-only danger-gap" id="finish">End game and crown the winner</button>
 </div>
 <p class="hint center" id="netHint"></p>
 <section id="s-waitroom" class="screen center">
@@ -110,7 +117,7 @@ const CHAT_HTML = `
   <div class="chat-panel">
     <div id="chatLog"></div>
     <p class="hint" id="chatNote"></p>
-    <div class="row"><input id="chatIn" type="text" maxlength="200" placeholder="Message" autocomplete="off"><button id="chatSend">Send</button></div>
+    <div class="row"><input id="chatIn" type="text" maxlength="200" placeholder="Message" aria-label="Chat message" autocomplete="off"><button id="chatSend">Send</button></div>
   </div>
 </div>`;
 
@@ -149,8 +156,11 @@ const Room = {
     };
     $("#joinBtn").onclick = () => join(room);
     $("#joinCodeBtn").onclick = () => join($("#codeIn").value);
-    $("#startBtn").onclick = () => { const e = GAME.canStart(); $("#setupErr").textContent = e || ""; if (!e) send({ a: "begin" }); };
-    $("#finish").onclick = () => send({ a: "finish" });
+    $("#startBtn").onclick = () => { if (!GAME.canStart()) send({ a: "begin" }); };
+    twoTap($("#finish"), "Tap again to end the game for everyone", () => send({ a: "finish" }));
+    MAIN_BTNS.forEach(id => { const b = document.getElementById(id); if (b) b.classList.add("main-btn"); });
+    document.body.insertAdjacentHTML("beforeend", '<div class="dockfade"></div>');
+    $("#homeSteps").textContent = room ? "Step 1 of 2 · Your name" : "Step 1 of 3 · Your name";
     $("#again").onclick = () => send({ a: "again" });
     $("#shareBtn").onclick = () => {
       const url = location.origin + location.pathname + "?room=" + G.code, hint = $("#shareHint");
@@ -178,6 +188,9 @@ const Room = {
         animated = G.spinId || null; becomeHost(); commit();
       };
       Net.get(topicS()).then(s => { if (s && s.host !== me) join(room); else { if (s && s.seq > saved.G.seq) saved.G = s; resume(); } }).catch(resume);
+    } else {
+      const last = store.get("gn_last", null);       // came back to a room you were in: go straight back in
+      if (room && me && last && last.code === room && Date.now() - last.t < 6 * 3600e3) join(room);
     }
     setInterval(() => {
       const now = Date.now(), gap = now - lastTick; lastTick = now;
@@ -186,9 +199,19 @@ const Room = {
     }, 250);
   }
 };
+const MAIN_BTNS = ["createBtn", "joinBtn", "startBtn", "teamsGo", "spinBtn", "startTimer", "gotIt", "nextTurn", "again", "secretBtn", "nextRound", "didIt", "roleBtn", "nextNight", "playAgain", "goBtn", "nextUp", "nextQ"];
+const need = (min, extra) => { const n = min - G.players.length; return n > 0 ? "Add " + n + " more player" + (n > 1 ? "s" : "") + " to start. This game needs at least " + min + (extra ? ", " + extra : "") + "." : null; };
+function twoTap(btn, warn, go) {       // destructive buttons ask for a second tap
+  let armed = null; const label = btn.textContent;
+  btn.onclick = () => {
+    if (armed) { clearTimeout(armed); armed = null; btn.textContent = label; return go(); }
+    btn.textContent = warn; armed = setTimeout(() => { armed = null; btn.textContent = label; }, 3500);
+  };
+}
+function remember() { try { store.set("gn_last", { code: room, page: location.pathname.split("/").pop(), game: GAME.title, t: Date.now() }); } catch (e) {} }
 function readMe() {
   me = cleanName($("#meIn").value);
-  if (!me) { $("#homeErr").textContent = "Type your name first."; return false; }
+  if (!me) { $("#homeErr").textContent = "Type your name in the box above, then tap again."; $("#meIn").focus(); return false; }
   store.set("gn_me", me); $("#homeErr").textContent = ""; return true;
 }
 function setUrl() { try { history.replaceState(null, "", location.pathname + "?room=" + room); } catch (e) {} }
@@ -253,14 +276,14 @@ setInterval(() => {               // host: heartbeat. Others: watch it.
 function join(code) {
   if (!readMe()) return;
   code = cleanCode(code);
-  if (code.length < 5) { $("#homeErr").textContent = "Room codes have 5 characters."; return; }
+  if (code.length < 5) { $("#homeErr").textContent = "Room codes are 5 letters or numbers, like K8BKZ. Ask the host to read theirs out."; return; }
   initAudio(); room = code; setUrl();
   $("#waitMsg").textContent = "Connecting to room " + room + "…"; $("#waitSub").textContent = ""; show("s-wait");
   joined = false; connect();
   let tries = 0;
   const retry = setInterval(() => {
     if (G) return clearInterval(retry);
-    if (++tries > 3) { clearInterval(retry); if (!$("#waitSub").textContent) { $("#waitMsg").textContent = "Can't find room " + room; $("#waitSub").textContent = "Check the code, and that the host's phone is awake with the game open."; } return; }
+    if (++tries > 3) { clearInterval(retry); if (!$("#waitSub").textContent) { $("#waitMsg").textContent = "Can't find room " + room; $("#waitSub").textContent = "Check the code with the host, or ask them to tap Share invite link and send you the link."; } return; }
     Net.pub(topicA(), { a: "join", name: me, from: me, id: uid() });
   }, 3000);
 }
@@ -274,7 +297,7 @@ function commit(delay) {
   clearTimeout(pubTimer);
   pubTimer = setTimeout(() => {
     G.t = Date.now();
-    Net.pub(topicS(), G).then(ok => { $("#netHint").textContent = ok ? "" : "Offline: other phones may not update."; });
+    Net.pub(topicS(), G).then(ok => { $("#netHint").textContent = ok ? "" : "No connection. Other phones won't update until you're back online."; });
     Net.pub(topicP(), H);        // private host data, so another phone can take over
   }, delay || 120);
   render();
@@ -326,6 +349,7 @@ function playerStandings() { return G.players.map(p => [p, G.scores[p] || 0]).so
 function render() {
   if (!G) return;
   document.body.classList.toggle("host", isHost);
+  if (!render.kept) { render.kept = true; remember(); }
   const standings = GAME.standings ? GAME.standings() : playerStandings();
   $("#topInfo").textContent = "Room " + G.code + (isHost ? " · host" : "") + " ⧉";
   const inGame = G.phase !== "lobby" && G.phase !== "end" && (!GAME.hideLive || !GAME.hideLive());
@@ -350,7 +374,10 @@ function render() {
       else c.style.paddingRight = "14px";
       box.appendChild(c);
     });
-    $("#lobbyWait").textContent = "You're in. Waiting for " + G.host + " to start.";
+    $("#lobbyWait").textContent = "You're in. " + G.host + " starts the game when everyone has joined.";
+    $("#lobbySteps").textContent = isHost ? "Step 2 of 3 · Get everyone in" : "Step 2 of 2 · Wait for the host";
+    $("#lobbyEmpty").textContent = G.players.length > 1 ? "" : isHost ? "Just you so far. Tap Share invite link and send it to your group." : "";
+    const why = GAME.canStart(); $("#startBtn").disabled = !!why; $("#setupErr").textContent = why || "";
     document.querySelectorAll(".optrow").forEach(row => row.querySelectorAll(".opt").forEach(o => o.classList.toggle("on", o.dataset.v === String(G[row.dataset.k]))));
     return show("s-lobby");
   }
@@ -457,7 +484,7 @@ function renderChat() {
   const log = $("#chatLog"), stick = log.scrollHeight - log.scrollTop - log.clientHeight < 40;
   log.innerHTML = "";
   const rows = chatLog.filter(m => chatSees(m.ch));
-  if (!rows.length) log.appendChild(el("p", "hint", "No messages yet. Say hi."));
+  if (!rows.length) log.appendChild(el("p", "hint", "No messages yet. Type below to say hi to the room."));
   rows.forEach(m => {
     const d = el("div", "msg" + (m.from === me ? " mine" : "") + (m.ch !== "all" ? " " + m.ch : ""));
     d.appendChild(el("b", "", (m.ch === "ghost" ? "👻 " : m.ch === "mafia" ? "🔪 " : "") + m.from)); d.appendChild(el("span", "", m.text)); log.appendChild(d);

@@ -52,7 +52,7 @@ Room.init({
   id: "sketch", title: "Sketch & Guess ✏️", sub: "One player draws on their phone. Everyone else types guesses as the picture appears.",
   allowNoPhone: false, draw: true, settings: ["secs", "rounds"],
   defaults: { secs: 80, rounds: 2, order: [], ti: 0, round: 1, drawer: null, choices: [], word: null, got: [], feed: [], gain: {}, turnN: 0, endAt: 0, paused: false, remaining: 0 },
-  canStart() { return G.players.length < 2 ? "Need at least 2 players, each on their own phone. 3 or more is better." : null; },
+  canStart() { return need(2, "each on their own phone"); },
   begin() { G.order = shuffle(G.players); G.ti = 0; G.round = 1; G.turnN = 0; nextTurn(); },
   onJoin(name) { if (G.phase !== "lobby" && !G.order.includes(name)) G.order.push(name); },
   timed() { return G.phase === "draw"; },
@@ -119,6 +119,7 @@ Room.init({
     $("#drawNote").textContent = reveal ? (G.got.length ? G.got.join(", ") + " got it." : "Nobody got it.")
       : mine ? G.got.length + " of " + (G.players.length - 1) + " have guessed it" : gotIt ? "You got it! 🎉 Keep quiet while the others guess." : "";
     const feed = $("#feed"); feed.innerHTML = "";
+    if (!G.feed.length && !reveal) feed.appendChild(el("p", "hint center", mine ? "Guesses will show up here as people type them." : "No guesses yet. Type what you think it is in the box above."));
     G.feed.slice().reverse().forEach(f => { const d = el("div", f.ok ? "ok" : ""); d.appendChild(el("b", "", f.n)); d.appendChild(el("span", "", f.ok ? "guessed the word!" : f.t)); feed.appendChild(d); });
     $("#revealBox").style.display = reveal ? "" : "none";
     $("#skipTurn").style.display = reveal ? "none" : "";
@@ -138,7 +139,7 @@ Room.init({
 INK.forEach((c, i) => { const b = el("button", "ink" + (i === 0 ? " on" : "")); b.style.background = c; b.setAttribute("aria-label", "Colour " + (i + 1)); b.onclick = () => { tool.c = i; tool.erase = false; paintTools(); }; $("#inks").appendChild(b); });
 document.querySelectorAll(".sz").forEach(b => b.onclick = () => { tool.w = +b.dataset.w; tool.erase = false; paintTools(); });
 $("#eraser").onclick = () => { tool.erase = !tool.erase; paintTools(); };
-$("#wipe").onclick = () => { if (!iDraw()) return; wipePad(); Net.pub(topicD(), { k: "c", f: SID }); };
+twoTap($("#wipe"), "Tap again to erase everything", () => { if (!iDraw()) return; wipePad(); Net.pub(topicD(), { k: "c", f: SID }); });
 function paintTools() {
   document.querySelectorAll(".ink").forEach((b, i) => b.classList.toggle("on", !tool.erase && i === tool.c));
   document.querySelectorAll(".sz").forEach(b => b.classList.toggle("on", !tool.erase && +b.dataset.w === tool.w));

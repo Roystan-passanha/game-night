@@ -52,9 +52,7 @@ Room.init({
   defaults: { cat: "bolly", mode: "small", secs: 60, teams: [], turn: 0, wheel: [], win: null, spinId: null, actor: null, movie: null, endAt: 0, paused: false, remaining: 0, res: null },
   canStart() {
     const n = G.players.length;
-    if (G.mode === "small" && n < 3) return "Need at least 3 players.";
-    if (G.mode === "teams" && n < 4) return "Two teams needs at least 4 players.";
-    return null;
+    return G.mode === "teams" ? need(4, "two per team") : need(3);
   },
   begin() { G.teams = []; if (G.mode === "teams") { makeTeams(); G.phase = "teams"; } else startGame(); },
   onJoin(name) {
@@ -113,7 +111,7 @@ Room.init({
       if (G.mode === "teams") { const t = G.teams[G.turn % 2]; tag.textContent = t.name + "'s turn"; tag.style.background = t.color; tag.style.display = ""; }
       else tag.style.display = "none";
       $("#spinTitle").textContent = G.wheel.length === 1 ? "Last one left this round" : "Who is acting?";
-      $("#spinBtn").disabled = !waiting;
+      $("#spinBtn").disabled = !waiting; $("#spinBtn").textContent = waiting ? "Spin the wheel" : "Spinning…";
       if (waiting || animated !== G.spinId) show("s-spin");
       if (wheelView(waiting)) return;
     }

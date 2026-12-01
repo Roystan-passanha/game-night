@@ -28,9 +28,7 @@ Room.init({
   allowNoPhone: false, settings: ["cat", "imps", "secs"],
   defaults: { cat: "mixed", imps: 1, secs: 180, round: 0, word: null, wcat: null, imposters: [], order: [], voted: [], endAt: 0, paused: false, remaining: 0, res: null },
   canStart() {
-    if (G.players.length < 3) return "Need at least 3 players, each on their own phone.";
-    if (G.imps === 2 && G.players.length < 6) return "Two imposters needs at least 6 players.";
-    return null;
+    return G.imps === 2 ? need(6, "or switch to 1 imposter") : need(3, "each on their own phone");
   },
   begin() { G.round = 0; startRound(); },
   timed() { return G.phase === "talk"; },
@@ -94,7 +92,7 @@ Room.init({
       $("#resSub").textContent = r.caught ? "A point for everyone else." : (r.out ? r.out + " was voted out, wrongly. " : "The vote was tied. ") + "Two points to " + who + ".";
       $("#resWord").textContent = G.word;
       const box = $("#resVotes"); box.innerHTML = "";
-      if (!r.rows.length) box.appendChild(el("div", "score", "Nobody voted"));
+      if (!r.rows.length) box.appendChild(el("div", "score", "Nobody voted, so the imposter got away."));
       r.rows.forEach(([n, c]) => { const d = el("div", "score"); d.appendChild(el("span", "", n + (G.imposters.includes(n) ? " 🕵️" : ""))); d.appendChild(el("b", "", c)); box.appendChild(d); });
       party("imp" + G.round, r.caught !== imp);
       return show("s-result");

@@ -14,7 +14,7 @@ Room.init({
   id: "truth", title: "Truth or Dare 🎯", sub: "Spin the wheel. Whoever it lands on picks truth or dare.",
   allowNoPhone: true, settings: [],
   defaults: { turn: 0, wheel: [], win: null, spinId: null, picked: null, kind: null, prompt: null },
-  canStart() { return G.players.length < 2 ? "Need at least 2 players." : null; },
+  canStart() { return need(2); },
   begin() { G.turn = 0; H.acted = []; todSpinSetup(); },
   liveNote() { return "turn " + (G.turn + 1); },
   apply(a, host) {
@@ -36,7 +36,7 @@ Room.init({
     const mine = me === G.picked || isHost;
     if (G.phase === "spin" || G.phase === "choose") {
       const waiting = G.phase === "spin";
-      $("#spinBtn").disabled = !waiting;
+      $("#spinBtn").disabled = !waiting; $("#spinBtn").textContent = waiting ? "Spin the wheel" : "Spinning…";
       if (waiting || animated !== G.spinId) show("s-spin");
       if (wheelView(waiting)) return;
       $("#pickedName").textContent = me === G.picked ? "You!" : G.picked;

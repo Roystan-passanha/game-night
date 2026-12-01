@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=15">
 </head>
 <body>
 <div class="wrap">
@@ -44,12 +44,16 @@
       <div class="inks" id="inks"></div>
       <div class="row" style="margin-top:8px">
         <button class="opt sz" data-w="8">Thin</button><button class="opt sz" data-w="18">Medium</button><button class="opt sz" data-w="38">Thick</button>
-        <button class="opt" id="eraser">Eraser</button><button class="btn-red" id="wipe">Clear</button>
+        <button class="opt" id="eraser">Eraser</button>
       </div>
+      <div style="text-align:right;margin-top:18px"><button class="btn-red" id="wipe">Clear the whole drawing</button></div>
     </div>
-    <div id="guessBox" class="row" style="margin-top:12px">
-      <input id="guessIn" type="text" maxlength="40" placeholder="Type your guess" autocomplete="off" autocapitalize="off">
-      <button id="guessBtn">Guess</button>
+    <div id="guessBox" style="margin-top:14px">
+      <label class="label" for="guessIn">Your guess</label>
+      <div class="row">
+        <input id="guessIn" type="text" maxlength="40" placeholder="e.g. volcano" autocomplete="off" autocapitalize="off">
+        <button id="guessBtn">Guess</button>
+      </div>
     </div>
     <p class="sub center" id="drawNote" style="margin:12px 0 0"></p>
     <div class="feed" id="feed"></div>
@@ -57,14 +61,14 @@
       <div class="order" id="gains" style="margin-top:12px"></div>
       <button class="btn-big" id="nextTurn">Next drawer</button>
     </div>
-    <button class="btn-big btn-ghost host-only" id="skipTurn" style="margin-top:12px">Skip this turn</button>
+    <button class="btn-big btn-ghost host-only danger-gap" id="skipTurn">Skip this turn</button>
   </section>
 </div>
-<script src="facets.js?v=14"></script>
+<script src="facets.js?v=15"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-<script src="words.js?v=14"></script>
-<script src="net.js?v=14"></script>
-<script src="room.js?v=14"></script>
-<script src="sketch.js?v=14"></script>
+<script src="words.js?v=15"></script>
+<script src="net.js?v=15"></script>
+<script src="room.js?v=15"></script>
+<script src="sketch.js?v=15"></script>
 </body>
 </html>

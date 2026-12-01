@@ -109,8 +109,8 @@ Room.init({
   mafiaCount() { const n = G.players.length; return G.mafiaN === "auto" ? (n <= 6 ? 1 : n <= 10 ? 2 : 3) : +G.mafiaN; },
   canStart() {
     const n = G.players.length, m = this.mafiaCount();
-    if (n < 4) return "Need at least 4 players, each on their own phone. It plays best with 6 or more.";
-    if (m * 2 >= n - 1) return "Too many Mafia for " + n + " players.";
+    if (n < 4) return need(4, "each on their own phone, or add bot players");
+    if (m * 2 >= n - 1) return "Too many Mafia for " + n + " players. Pick fewer Mafia above, or add more players.";
     return null;
   },
   begin() {
@@ -226,7 +226,7 @@ Room.init({
       $("#verTitle").textContent = v.out ? v.out + " is out" : "Nobody is out";
       $("#verSub").textContent = v.out ? "They were " + ROLE[v.role].e + " " + ROLE[v.role].n + "." : "The vote was tied or skipped.";
       const box = $("#verVotes"); box.innerHTML = "";
-      if (!v.rows.length) box.appendChild(el("div", "score", "Nobody voted"));
+      if (!v.rows.length) box.appendChild(el("div", "score", "Nobody voted, so nobody is out."));
       v.rows.forEach(([n, c]) => { const d = el("div", "score"); d.appendChild(el("span", "", n === "Skip" ? "Skipped" : n)); d.appendChild(el("b", "", c)); box.appendChild(d); });
       return show("s-verdict");
     }

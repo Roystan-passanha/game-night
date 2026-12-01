@@ -25,7 +25,7 @@ Room.init({
   id: "trivia", title: "Trivia 🧠", sub: "Pick a category and answer on your own phone. Play alone, against friends, or as two teams.",
   allowNoPhone: false, settings: ["cat", "mode", "count", "secs"],
   defaults: { cat: "mixed", mode: "solo", count: 8, secs: 15, teams: [], qn: 0, q: null, answered: [], ans: null, picks: null, gain: null, endAt: 0, paused: false, remaining: 0 },
-  canStart() { return G.mode === "teams" && G.players.length < 2 ? "Teams needs at least 2 players." : null; },
+  canStart() { return G.mode === "teams" ? need(2, "or switch to Solo") : null; },
   begin() {
     const keys = G.cat === "mixed" ? Object.keys(TRIVIA) : [G.cat];
     let all = []; keys.forEach(k => TRIVIA[k].q.forEach(q => all.push({ q, c: TRIVIA[k].label })));
