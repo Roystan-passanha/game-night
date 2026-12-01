@@ -28,6 +28,41 @@ function scene(key, frames) {          // full-screen cutscene, played once per 
   }, i * 1200)));
   sceneT.push(setTimeout(() => sc.classList.remove("on"), frames.length * 1200 + 1400));
 }
+/* ---------- bot players: scripted, run on the host phone, for trial games ---------- */
+const BOT_LINES = ["I think it's {x}.", "{x} has been very quiet…", "Not me, I swear.", "Why is {x} smiling?", "I trust {x}. For now.", "{x} voted weird last time.", "Can we vote already?", "I'm just a villager, relax."];
+const BOT_RX = ["🤔", "👀", "😇", "🙄", "🕵️ Sus…", "🙋 Not me!", "🍿 Here for the drama"];
+function botSay(b, m) { m.id = uid(); m.from = b; m.ch = "all"; m.ts = Date.now(); chatIn(m); Net.pub(topicC(), m); }
+function botAct(b, live) {
+  const role = G.roles[b], others = live.filter(p => p !== b), known = ((H.botSeen || {})[b] || []).filter(p => live.includes(p));
+  if (G.phase === "night") {
+    if (H.night[b]) return;
+    const mate = Object.entries(G.mpicks).find(([p]) => p !== b);
+    const t = role === "mafia" ? (mate ? mate[1] : pick(live.filter(p => G.roles[p] !== "mafia"))) : role === "doctor" ? (Math.random() < 0.3 ? b : pick(live)) : pick(others);
+    if (role === "detective" && G.roles[t] === "mafia") { H.botSeen = H.botSeen || {}; (H.botSeen[b] = H.botSeen[b] || []).push(t); }
+    return apply({ a: "tap", name: t, from: b, id: uid() });
+  }
+  if (G.phase === "vote") {
+    if (H.votes[b]) return;
+    const t = role === "mafia" ? pick(live.filter(p => G.roles[p] !== "mafia")) : known.length ? known[0] : Math.random() < 0.15 ? "Skip" : pick(others);
+    return apply({ a: "cast", name: t, from: b, id: uid() });
+  }
+  if (G.phase === "day" && Math.random() < 0.7) {
+    if (role === "detective" && known.length && Math.random() < 0.6) return botSay(b, { text: known[0] + " is Mafia. I checked." });
+    if (Math.random() < 0.4) return botSay(b, { rx: pick(BOT_RX) });
+    botSay(b, { text: pick(BOT_LINES).replace("{x}", pick(others)) });
+  }
+}
+function botsRun() {
+  if (!isHost || !(G.bots || []).length || !["night", "day", "vote"].includes(G.phase)) return;
+  const key = G.phase + G.day, now = Date.now();
+  if (H.botKey !== key) { H.botKey = key; H.botDue = {}; G.bots.forEach(b => { H.botDue[b] = now + 1500 + Math.random() * (G.phase === "day" ? 12000 : 5000); }); }
+  const live = alive();
+  for (const b of G.bots) {
+    if (!H.botDue[b] || now < H.botDue[b]) continue;
+    delete H.botDue[b];
+    if (live.includes(b)) return botAct(b, live);     // one bot move per tick
+  }
+}
 function winner() {
   const m = alive().filter(p => G.roles[p] === "mafia").length, v = alive().length - m;
   return m === 0 ? "village" : m >= v ? "mafia" : null;
@@ -60,7 +95,7 @@ function tallyVote() {
 
 Room.init({
   id: "mafia", title: "Mafia 🔪", sub: "The phones are the narrator. Mafia kill at night, the village votes by day.",
-  allowNoPhone: false, settings: ["mafiaN", "secs", "voice"], chat: true, react: true, lateJoin: "wait",
+  allowNoPhone: false, settings: ["mafiaN", "secs", "voice"], chat: true, react: true, bots: true, lateJoin: "wait",
   chatChannel() {
     if (!G.roles[me] || G.phase === "lobby" || G.phase === "over" || G.phase === "role") return { ch: "all", note: "" };
     if (G.dead.includes(me)) return { ch: "ghost", note: "Ghost chat. The living can't see this." };
@@ -110,6 +145,7 @@ Room.init({
     }
   },
   tick() {
+    botsRun();
     if (G.phase !== "day") { lastWhole = -1; return; }
     paintTimer(G.secs);
     if (isHost && !G.paused && timeLeft() <= 0) apply({ a: "vote", from: me, id: uid() });

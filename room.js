@@ -7,6 +7,7 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 };
 const ALPHA = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const BOT_NAMES = ["Asha", "Ravi", "Zara", "Leo", "Mia", "Kabir", "Tara", "Sam", "Nina", "Omar"];
 const uid = () => Math.random().toString(36).slice(2, 10);
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -78,6 +79,7 @@ const HOME_HTML = `
   <p class="sub center guest-only" id="lobbyWait"></p>
   <div class="host-only">
     <div id="settingsSlot"></div>
+    <button class="btn-big btn-ghost" id="botBtn" style="display:none;margin-bottom:12px">Add a bot player 🤖</button>
     <p class="err" id="setupErr"></p>
     <button class="btn-big" id="startBtn">Start game</button>
   </div>
@@ -133,6 +135,7 @@ const Room = {
     };
     $("#gTitle").textContent = GAME.title; $("#gSub").textContent = GAME.sub;
     if (!GAME.allowNoPhone) $("#addRow").remove();
+    if (GAME.bots) { $("#botBtn").style.display = ""; $("#botBtn").onclick = () => send({ a: "bot" }); }
     $("#meIn").value = me;
     if (room) { $("#homeRoom").style.display = ""; $("#homeMain").style.display = "none"; $("#joinBtn").textContent = "Join room " + room; }
 
@@ -239,7 +242,13 @@ function apply(a) {
     case "join": addPlayer(a.name); break;
     case "hello": break;
     case "add": if (host && GAME.allowNoPhone) addPlayer(a.name); break;
-    case "remove": if (host && a.name !== G.host && (G.waiting || []).includes(a.name)) { G.waiting = G.waiting.filter(p => p !== a.name); break; }
+    case "bot": {
+      if (!host || !GAME.bots || G.phase !== "lobby") return;
+      const free = BOT_NAMES.map(n => n + " 🤖").filter(n => !G.players.includes(n)); if (!free.length) return;
+      addPlayer(free[0]); (G.bots = G.bots || []).push(free[0]); break;
+    }
+    case "remove": if (host) G.bots = (G.bots || []).filter(b => b !== a.name);
+      if (host && a.name !== G.host && (G.waiting || []).includes(a.name)) { G.waiting = G.waiting.filter(p => p !== a.name); break; }
       if (host && G.phase === "lobby" && a.name !== G.host) { G.players = G.players.filter(p => p !== a.name); delete G.scores[a.name]; } break;
     case "set": if (host && GAME.settings.includes(a.k)) G[a.k] = a.v; break;
     case "begin": if (host && G.phase === "lobby" && !GAME.canStart()) { G.players.forEach(p => G.scores[p] = 0); GAME.begin(); } break;
