@@ -124,6 +124,11 @@ const Room = {
       $("#chatSend").onclick = chatSend;
       $("#chatIn").addEventListener("keydown", e => { if (e.key === "Enter") chatSend(); });
     }
+    $("#topInfo").onclick = () => {
+      if (!G) return;
+      const url = location.origin + location.pathname + "?room=" + G.code;
+      if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => toast("Invite link copied"), () => toast(url)); else toast(url);
+    };
     $("#gTitle").textContent = GAME.title; $("#gSub").textContent = GAME.sub;
     if (!GAME.allowNoPhone) $("#addRow").remove();
     $("#meIn").value = me;
@@ -145,7 +150,7 @@ const Room = {
     $("#shareBtn").onclick = () => {
       const url = location.origin + location.pathname + "?room=" + G.code, hint = $("#shareHint");
       if (navigator.share) navigator.share({ title: GAME.title, text: "Join my game, room " + G.code, url }).catch(() => {});
-      else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => { hint.textContent = "Link copied. Paste it in your group chat."; }, () => { hint.textContent = url; });
+      else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => { toast("Invite link copied"); hint.textContent = "Link copied. Paste it in your group chat."; }, () => { hint.textContent = url; });
       else hint.textContent = url;
     };
     if ($("#addBtn")) {
@@ -254,7 +259,7 @@ function playerStandings() { return G.players.map(p => [p, G.scores[p] || 0]).so
 function render() {
   if (!G) return;
   const standings = GAME.standings ? GAME.standings() : playerStandings();
-  $("#topInfo").textContent = "Room " + G.code + (isHost ? " · host" : "");
+  $("#topInfo").textContent = "Room " + G.code + (isHost ? " · host" : "") + " ⧉";
   const inGame = G.phase !== "lobby" && G.phase !== "end" && (!GAME.hideLive || !GAME.hideLive());
   $("#liveCard").style.display = inGame ? "" : "none";
   if (inGame) { scoreRows($("#liveScores"), standings); $("#liveTurn").textContent = GAME.liveNote ? "· " + GAME.liveNote() : ""; }
@@ -329,7 +334,7 @@ function party(key, on) {
   const c = $("#confetti"); if (!c || !c.getContext) return;
   const x = c.getContext("2d"); if (!x || !window.requestAnimationFrame) return;
   c.width = innerWidth; c.height = innerHeight; c.style.display = "block";
-  const cols = ["#ffd23f", "#ff4f8b", "#22d3ee", "#7bed9f", "#b388ff", "#fff"];
+  const cols = ["#7de3ff", "#a78bfa", "#ff8ad8", "#6ef3c5", "#ffd27d", "#fff"];
   const bits = Array.from({ length: 110 }, () => ({ x: Math.random() * c.width, y: -20 - Math.random() * c.height * 0.5, vx: (Math.random() - 0.5) * 5, vy: 2 + Math.random() * 5, s: 5 + Math.random() * 7, r: Math.random() * 6, c: pick(cols) }));
   const t0 = performance.now();
   (function f(now) {
@@ -384,4 +389,9 @@ function renderChat() {
     d.appendChild(el("b", "", (m.ch === "ghost" ? "👻 " : m.ch === "mafia" ? "🔪 " : "") + m.from)); d.appendChild(el("span", "", m.text)); log.appendChild(d);
   });
   if (stick) log.scrollTop = log.scrollHeight;
+}
+
+function toast(msg) {
+  let t = $("#toast"); if (!t) { t = el("div"); t.id = "toast"; document.body.appendChild(t); }
+  t.textContent = msg; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 2200);
 }

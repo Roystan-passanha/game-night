@@ -46,7 +46,7 @@ Room.init({
     }
     if (G.phase === "doing") {
       const tag = $("#kindTag");
-      tag.textContent = G.kind === "truth" ? "TRUTH" : "DARE"; tag.style.background = G.kind === "truth" ? "var(--teal)" : "var(--pink)"; tag.style.color = G.kind === "truth" ? "#1a1145" : "#fff";
+      tag.textContent = G.kind === "truth" ? "TRUTH" : "DARE"; tag.style.background = G.kind === "truth" ? "var(--teal)" : "var(--pink)"; tag.style.color = "#0a0d1f";
       $("#doingName").textContent = me === G.picked ? "You" : G.picked;
       $("#promptTxt").textContent = G.prompt;
       $("#doingMine").style.display = mine ? "" : "none";
