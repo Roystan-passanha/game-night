@@ -190,3 +190,7 @@ body.night .stars{opacity:.9}
 @keyframes shake{20%{transform:translateX(-14px) rotate(-8deg)}40%{transform:translateX(12px) rotate(7deg)}60%{transform:translateX(-8px)}80%{transform:translateX(6px)}}
 #sceneText{font-size:2.1rem;font-weight:600;margin-top:10px;line-height:1.1;letter-spacing:-.03em}
 #sceneSub{color:var(--muted);margin-top:8px;font-size:1.05rem;font-weight:300}
+
+/* who has voted */
+.chip.done{border-color:rgba(126,224,168,.55);color:#c4f5d8;background:rgba(126,224,168,.1)}
+.chip.todo{opacity:.55}

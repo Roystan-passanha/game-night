@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 <div class="wrap">
@@ -90,7 +90,9 @@
     <h1>Who is Mafia?</h1>
     <p class="sub" id="voteSub"></p>
     <div class="row" id="voteRow"></div>
-    <p class="sub" id="voteWait" style="margin-top:14px"></p>
+    <div class="label" style="margin-top:18px">Votes in</div>
+    <div class="order" id="voteWho"></div>
+    <p class="sub" id="voteWait" style="margin-top:4px"></p>
     <button class="btn-big btn-ghost host-only" id="closeVote" style="margin-top:8px">Close voting now</button>
   </section>
 
@@ -119,10 +121,10 @@
   <div class="stars"></div>
   <div class="card" id="ghostBox" style="display:none;text-align:left;margin-top:16px"><div class="label">You are a ghost 👻 Here is who is who</div><div id="ghostRoles"></div></div>
 </div>
-<script src="facets.js?v=9"></script>
+<script src="facets.js?v=10"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-<script src="net.js?v=9"></script>
-<script src="room.js?v=9"></script>
-<script src="mafia.js?v=9"></script>
+<script src="net.js?v=10"></script>
+<script src="room.js?v=10"></script>
+<script src="mafia.js?v=10"></script>
 </body>
 </html>

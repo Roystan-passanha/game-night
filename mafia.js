@@ -92,7 +92,7 @@ Room.init({
         H.night[a.from] = a.name; G.acted = Object.keys(H.night);
         if (G.roles[a.from] === "mafia") G.mpicks[a.from] = a.name;
         if (G.acted.length >= live.length) { resolveNight(); break; }
-        return "slow";
+        break;
       case "morning": if (host && G.phase === "night") resolveNight(); else return false; break;
       case "pause":
         if (!host || G.phase !== "day") return false;
@@ -104,7 +104,7 @@ Room.init({
         if (G.phase !== "vote" || !live.includes(a.from) || H.votes[a.from] || !(a.name === "Skip" || (live.includes(a.name) && a.name !== a.from))) return false;
         H.votes[a.from] = a.name; G.acted = Object.keys(H.votes);
         if (G.acted.length >= live.length) { tallyVote(); break; }
-        return "slow";
+        break;
       case "tally": if (host && G.phase === "vote") tallyVote(); else return false; break;
       default: return false;
     }
@@ -179,7 +179,7 @@ Room.init({
         $("#voteSub").textContent = "Tap the player you want out.";
         live.filter(p => p !== me).concat("Skip").forEach(p => { const b = el("button", "opt", p === "Skip" ? "Skip vote" : p); b.onclick = () => { myTap = { key: tapKey(), name: p }; send({ a: "cast", name: p }); render(); }; row.appendChild(b); });
       }
-      $("#voteWait").textContent = G.acted.length + " of " + live.length + " have voted";
+      voteChips(live, p => G.acted.includes(p) || (p === me && iTapped()));
       return show("s-vote");
     }
     if (G.phase === "verdict") {

@@ -84,7 +84,7 @@ Room.init({
       $("#voteSub").textContent = voted ? "Vote locked in." : "Tap the player you think is bluffing.";
       row.innerHTML = "";
       if (!voted) G.players.filter(p => p !== me).forEach(p => { const b = el("button", "opt", p); b.onclick = () => send({ a: "cast", name: p }); row.appendChild(b); });
-      $("#voteWait").textContent = G.voted.length + " of " + G.players.length + " have voted";
+      voteChips(G.players, p => G.voted.includes(p));
       return show("s-vote");
     }
     if (G.phase === "result") {

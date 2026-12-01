@@ -391,6 +391,12 @@ function renderChat() {
   if (stick) log.scrollTop = log.scrollHeight;
 }
 
+function voteChips(names, done) {      // who has voted and who we are waiting for
+  const box = $("#voteWho"); box.innerHTML = "";
+  const left = names.filter(p => !done(p));
+  names.forEach(p => box.appendChild(el("span", "chip " + (done(p) ? "done" : "todo"), (done(p) ? "✓ " : "… ") + p + (p === me ? " (you)" : ""))));
+  $("#voteWait").textContent = left.length ? "Waiting for " + left.join(", ") : "Everyone has voted";
+}
 function toast(msg) {
   let t = $("#toast"); if (!t) { t = el("div"); t.id = "toast"; document.body.appendChild(t); }
   t.textContent = msg; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 2200);
