@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#120b33">
+<title>Imposter | Game Night</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=3">
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+<div class="wrap">
+  <div class="top"><a href="index.html">← All games</a><span id="topInfo"></span></div>
+
+  <div id="gameSettings">
+    <div class="card">
+      <div class="label">Word category</div>
+      <div class="row optrow" data-k="cat">
+        <button class="opt" data-v="mixed">Mixed</button>
+        <button class="opt" data-v="food">Food</button>
+        <button class="opt" data-v="places">Places</button>
+        <button class="opt" data-v="movies">Movies</button>
+        <button class="opt" data-v="sports">Sports</button>
+        <button class="opt" data-v="things">Things</button>
+        <button class="opt" data-v="jobs">Jobs</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="label">Imposters</div>
+      <div class="row optrow" data-k="imps" data-num="1">
+        <button class="opt" data-v="1">1<small>3 or more players</small></button>
+        <button class="opt" data-v="2">2<small>6 or more players</small></button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="label">Discussion time</div>
+      <div class="row optrow" data-k="secs" data-num="1"><button class="opt" data-v="60">1 min</button><button class="opt" data-v="120">2 min</button><button class="opt" data-v="180">3 min</button><button class="opt" data-v="300">5 min</button></div>
+    </div>
+  </div>
+
+  <section id="s-secret" class="screen center">
+    <div class="turn-tag" id="roundTag" style="background:var(--pink);color:#fff"></div>
+    <h2>Your secret</h2>
+    <div class="card secret-card" id="secretCard">
+      <div id="secretHidden"><div class="emoji-big">🙈</div><p class="sub">Make sure nobody is looking.</p></div>
+      <div id="secretShown" style="display:none">
+        <span class="tag" id="secretCat"></span>
+        <div class="movie" id="secretWord"></div>
+        <p class="sub" id="secretNote"></p>
+      </div>
+    </div>
+    <div class="stack">
+      <button class="btn-big" id="secretBtn">Show my secret</button>
+      <button class="btn-big btn-teal host-only" id="toTalk">Everyone has seen it, start clues</button>
+    </div>
+    <p class="sub guest-only" style="margin-top:12px">The host starts the round when everyone is ready.</p>
+  </section>
+
+  <section id="s-talk" class="screen center">
+    <h2>One clue word each</h2>
+    <p class="sub">Go in this order. Then argue about who sounded fake.</p>
+    <div class="order" id="orderBox"></div>
+    <div class="ringbox">
+      <svg viewBox="0 0 200 200"><circle class="ring-bg" cx="100" cy="100" r="90"/><circle id="ringFill" class="ring-fill" cx="100" cy="100" r="90"/></svg>
+      <div class="timer" id="timer">60</div>
+    </div>
+    <div class="stack">
+      <button class="btn-big btn-ghost" id="peekSecret">Hold to check your secret</button>
+      <button class="btn-big btn-pink host-only" id="toVote">Start voting now</button>
+      <button class="btn-big btn-ghost host-only" id="pauseBtn">Pause</button>
+    </div>
+    <p class="hint" id="peekTxt">&nbsp;</p>
+  </section>
+
+  <section id="s-vote" class="screen center">
+    <h1>Who is the imposter?</h1>
+    <p class="sub" id="voteSub"></p>
+    <div class="row" id="voteRow"></div>
+    <p class="sub" id="voteWait" style="margin-top:14px"></p>
+    <button class="btn-big btn-ghost host-only" id="closeVote" style="margin-top:8px">Close voting now</button>
+  </section>
+
+  <section id="s-result" class="screen center">
+    <div class="emoji-big pop" id="resEmoji"></div>
+    <h1 id="resTitle" class="pop"></h1>
+    <p class="sub" id="resSub"></p>
+    <p class="sub">The word was</p>
+    <div class="movie pop" id="resWord"></div>
+    <div class="card" style="text-align:left;margin-top:16px"><div class="label">Votes</div><div id="resVotes"></div></div>
+    <button class="btn-big" id="nextRound">Next round</button>
+  </section>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="movies.js?v=3"></script>
+<script src="words.js?v=3"></script>
+<script src="net.js?v=3"></script>
+<script src="room.js?v=3"></script>
+<script src="imposter.js?v=3"></script>
+</body>
+</html>

@@ -1,0 +1,313 @@
+/* Shared room layer for every Game Night game.
+   The host phone owns the state G and publishes a snapshot after each change.
+   Other phones render the snapshot and send actions back. A game plugs in with Room.init(GAME). */
+const $ = s => document.querySelector(s);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const ALPHA = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const uid = () => Math.random().toString(36).slice(2, 10);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+const cleanName = n => String(n || "").trim().replace(/\s+/g, " ").slice(0, 16);
+const cleanCode = c => String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 5);
+
+let GAME = null, me = store.get("gn_me", ""), room = cleanCode(new URLSearchParams(location.search).get("room"));
+let isHost = false, G = null, offset = 0, es = null;
+let H = { seen: {} };                      // host-only, never published
+let animated = null, animating = null;     // wheel animation bookkeeping
+let curScreen = "s-home", pubTimer = null, lastWhole = -1, partyKey = null;
+
+function show(id) {
+  if (id === curScreen) return;
+  curScreen = id;
+  document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === id));
+  const s = document.getElementById(id);
+  if (window.gsap && s) {
+    gsap.fromTo(s, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out", clearProps: "transform,opacity" });
+    const kids = s.querySelectorAll(".pop");
+    if (kids.length) gsap.fromTo(kids, { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(2)", stagger: 0.06, clearProps: "transform,opacity" });
+  }
+  window.scrollTo(0, 0);
+}
+const topicS = () => "gamenight-" + room + "-state";
+const topicA = () => "gamenight-" + room + "-act";
+
+const HOME_HTML = `
+<section id="s-home" class="screen active">
+  <h1 id="gTitle"></h1>
+  <p class="sub" id="gSub"></p>
+  <div class="card">
+    <div class="label">Your name</div>
+    <div class="row"><input id="meIn" type="text" maxlength="16" placeholder="Type your name" autocomplete="off"></div>
+  </div>
+  <div id="homeRoom" class="stack" style="display:none"><button class="btn-big" id="joinBtn">Join room</button></div>
+  <div id="homeMain" class="stack">
+    <button class="btn-big" id="createBtn">Create a room</button>
+    <div class="card">
+      <div class="label">Have a room code?</div>
+      <div class="row">
+        <input id="codeIn" type="text" maxlength="5" placeholder="CODE" autocomplete="off" style="text-transform:uppercase">
+        <button id="joinCodeBtn">Join</button>
+      </div>
+    </div>
+  </div>
+  <p class="err" id="homeErr"></p>
+</section>
+<section id="s-wait" class="screen center"><h2 id="waitMsg">Connecting to room…</h2><p class="sub" id="waitSub"></p></section>
+<section id="s-lobby" class="screen">
+  <div class="center">
+    <div class="label">Room code</div>
+    <div class="code pop" id="roomCode"></div>
+    <button class="btn-ghost" id="shareBtn">Share invite link</button>
+    <p class="hint" id="shareHint">Everyone opens the link on their own phone.</p>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <div class="label">Players <span id="playerCount"></span></div>
+    <div id="chips" class="chips" style="margin-top:0"></div>
+    <div class="row host-only" id="addRow" style="margin-top:12px">
+      <input id="nameIn" type="text" maxlength="16" placeholder="Add someone without a phone" autocomplete="off">
+      <button id="addBtn">Add</button>
+    </div>
+  </div>
+  <p class="sub center guest-only" id="lobbyWait"></p>
+  <div class="host-only">
+    <div id="settingsSlot"></div>
+    <p class="err" id="setupErr"></p>
+    <button class="btn-big" id="startBtn">Start game</button>
+  </div>
+</section>`;
+const END_HTML = `
+<section id="s-end" class="screen center">
+  <div class="trophy pop">🏆</div>
+  <h1 id="endTitle" class="pop"></h1>
+  <div class="card" style="text-align:left"><div id="endScores"></div></div>
+  <button class="btn-big host-only" id="again">Play again</button>
+  <p class="sub guest-only">Waiting for the host to start another game.</p>
+</section>
+<div id="liveCard" style="display:none;margin-top:18px">
+  <div class="card"><div class="label">Live scores <span id="liveTurn"></span></div><div id="liveScores"></div></div>
+  <button class="btn-big btn-ghost host-only" id="finish">End game and crown the winner</button>
+</div>
+<p class="hint center" id="netHint"></p>
+<canvas id="confetti"></canvas>`;
+
+const Room = {
+  init(game) {
+    GAME = game;
+    const wrap = $(".wrap");
+    $(".top").insertAdjacentHTML("afterend", HOME_HTML);
+    wrap.insertAdjacentHTML("beforeend", END_HTML);
+    const gs = $("#gameSettings"); if (gs) $("#settingsSlot").appendChild(gs);
+    $("#gTitle").textContent = GAME.title; $("#gSub").textContent = GAME.sub;
+    if (!GAME.allowNoPhone) $("#addRow").remove();
+    $("#meIn").value = me;
+    if (room) { $("#homeRoom").style.display = ""; $("#homeMain").style.display = "none"; $("#joinBtn").textContent = "Join room " + room; }
+
+    $("#createBtn").onclick = () => {
+      if (!readMe()) return;
+      initAudio();
+      room = Array.from({ length: 5 }, () => pick(ALPHA)).join("");
+      G = Object.assign({ seq: 0, code: room, game: GAME.id, host: me, phase: "lobby", players: [me], scores: {} }, JSON.parse(JSON.stringify(GAME.defaults)));
+      G.scores[me] = 0; H = { seen: {} };
+      becomeHost(); commit();
+    };
+    $("#joinBtn").onclick = () => join(room);
+    $("#joinCodeBtn").onclick = () => join($("#codeIn").value);
+    $("#startBtn").onclick = () => { const e = GAME.canStart(); $("#setupErr").textContent = e || ""; if (!e) send({ a: "begin" }); };
+    $("#finish").onclick = () => send({ a: "finish" });
+    $("#again").onclick = () => send({ a: "again" });
+    $("#shareBtn").onclick = () => {
+      const url = location.origin + location.pathname + "?room=" + G.code, hint = $("#shareHint");
+      if (navigator.share) navigator.share({ title: GAME.title, text: "Join my game, room " + G.code, url }).catch(() => {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => { hint.textContent = "Link copied. Paste it in your group chat."; }, () => { hint.textContent = url; });
+      else hint.textContent = url;
+    };
+    if ($("#addBtn")) {
+      const add = () => { const i = $("#nameIn"); if (cleanName(i.value)) send({ a: "add", name: i.value }); i.value = ""; i.focus(); };
+      $("#addBtn").onclick = add;
+      $("#nameIn").addEventListener("keydown", e => { if (e.key === "Enter") add(); });
+    }
+    document.querySelectorAll(".optrow").forEach(row => row.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+      const inp = document.querySelector('.optcustom[data-k="' + row.dataset.k + '"]'); if (inp) inp.value = "";
+      send({ a: "set", k: row.dataset.k, v: row.dataset.num ? +b.dataset.v : b.dataset.v });
+    }));
+    document.querySelectorAll(".optcustom").forEach(inp => inp.addEventListener("change", () => {
+      const v = parseInt(inp.value, 10); if (v >= +inp.min && v <= +inp.max) send({ a: "set", k: inp.dataset.k, v });
+    }));
+
+    const saved = store.get("gn_host_" + GAME.id, null);   // resume as host after a refresh
+    if (saved && saved.G && room && saved.G.code === room && me === saved.G.host) {
+      G = saved.G; H = Object.assign({ seen: {} }, saved.H || {});
+      if (G.endAt && !G.paused && GAME.timed && GAME.timed()) { G.paused = true; G.remaining = Math.max(0, (G.endAt - Date.now()) / 1000); }
+      animated = G.spinId || null; becomeHost(); commit();
+    }
+    setInterval(() => { if (G && GAME.tick) GAME.tick(); }, 250);
+  }
+};
+function readMe() {
+  me = cleanName($("#meIn").value);
+  if (!me) { $("#homeErr").textContent = "Type your name first."; return false; }
+  store.set("gn_me", me); $("#homeErr").textContent = ""; return true;
+}
+function setUrl() { try { history.replaceState(null, "", location.pathname + "?room=" + room); } catch (e) {} }
+function becomeHost() {
+  isHost = true; document.body.classList.add("host"); setUrl();
+  es = Net.sub(topicA(), a => { if (!a || !a.id || H.seen[a.id]) return; H.seen[a.id] = 1; apply(a); });
+  wake();
+}
+function join(code) {
+  if (!readMe()) return;
+  code = cleanCode(code);
+  if (code.length < 5) { $("#homeErr").textContent = "Room codes have 5 characters."; return; }
+  initAudio(); room = code; setUrl();
+  $("#waitMsg").textContent = "Connecting to room " + room + "…"; $("#waitSub").textContent = ""; show("s-wait");
+  let first = true;
+  es = Net.sub(topicS(), s => {
+    if (!s || s.code !== room) return;
+    if (s.game !== GAME.id) { $("#waitMsg").textContent = "Room " + room + " is playing a different game"; $("#waitSub").textContent = "Ask the host for the invite link."; return; }
+    if (G && s.seq <= G.seq && s.host === G.host) return;
+    G = s; offset = s.t - Date.now(); render();
+  }, () => { Net.pub(topicA(), { a: first ? "join" : "hello", name: me, from: me, id: uid() }); first = false; });
+  let tries = 0;
+  const retry = setInterval(() => {
+    if (G) return clearInterval(retry);
+    if (++tries > 3) { clearInterval(retry); if (!$("#waitSub").textContent) { $("#waitMsg").textContent = "Can't find room " + room; $("#waitSub").textContent = "Check the code, and that the host's phone is awake with the game open."; } return; }
+    Net.pub(topicA(), { a: "join", name: me, from: me, id: uid() });
+  }, 3000);
+}
+
+/* ---------- send / apply ---------- */
+function send(a) { a.from = me; a.id = uid(); if (isHost) apply(a); else Net.pub(topicA(), a); }
+function commit() {
+  G.seq++; G.t = Date.now();
+  const h = Object.assign({}, H); delete h.seen;
+  store.set("gn_host_" + GAME.id, { G, H: h });
+  clearTimeout(pubTimer);
+  pubTimer = setTimeout(() => {
+    G.t = Date.now();
+    Net.pub(topicS(), G).then(ok => { $("#netHint").textContent = ok ? "" : "Offline or rate limited: other phones may not update."; });
+  }, 120);
+  render();
+}
+function addPlayer(name) {
+  name = cleanName(name);
+  if (!name || G.players.some(p => p.toLowerCase() === name.toLowerCase())) return;
+  G.players.push(name); G.scores[name] = 0;
+  if (GAME.onJoin) GAME.onJoin(name);
+}
+function apply(a) {
+  if (!G) return;
+  const host = a.from === G.host;
+  switch (a.a) {
+    case "join": addPlayer(a.name); break;
+    case "hello": break;
+    case "add": if (host && GAME.allowNoPhone) addPlayer(a.name); break;
+    case "remove": if (host && G.phase === "lobby" && a.name !== G.host) { G.players = G.players.filter(p => p !== a.name); delete G.scores[a.name]; } break;
+    case "set": if (host && GAME.settings.includes(a.k)) G[a.k] = a.v; break;
+    case "begin": if (host && G.phase === "lobby" && !GAME.canStart()) { G.players.forEach(p => G.scores[p] = 0); GAME.begin(); } break;
+    case "finish": if (host && G.phase !== "lobby") G.phase = "end"; break;
+    case "again": if (host) G.phase = "lobby"; break;
+    default: if (GAME.apply(a, host) === false) return;
+  }
+  commit();
+}
+
+/* ---------- render ---------- */
+function scoreRows(box, rows) {
+  box.innerHTML = "";
+  rows.forEach(([n, s], i) => {
+    const r = el("div", "score"); r.appendChild(el("span", "", (i === 0 && s > 0 ? "👑 " : "") + n + (n === me ? " (you)" : "")));
+    r.appendChild(el("b", "", s)); box.appendChild(r);
+  });
+}
+function playerStandings() { return G.players.map(p => [p, G.scores[p] || 0]).sort((a, b) => b[1] - a[1]); }
+function render() {
+  if (!G) return;
+  const standings = GAME.standings ? GAME.standings() : playerStandings();
+  $("#topInfo").textContent = "Room " + G.code + (isHost ? " · host" : "");
+  const inGame = G.phase !== "lobby" && G.phase !== "end" && (!GAME.hideLive || !GAME.hideLive());
+  $("#liveCard").style.display = inGame ? "" : "none";
+  if (inGame) { scoreRows($("#liveScores"), standings); $("#liveTurn").textContent = GAME.liveNote ? "· " + GAME.liveNote() : ""; }
+
+  if (G.phase === "lobby") {
+    $("#roomCode").textContent = G.code;
+    $("#playerCount").textContent = "(" + G.players.length + ")";
+    const box = $("#chips"); box.innerHTML = "";
+    G.players.forEach(p => {
+      const c = el("span", "chip", p + (p === G.host ? " ★" : ""));
+      if (isHost && p !== G.host) { const x = el("button", "", "×"); x.onclick = () => send({ a: "remove", name: p }); c.appendChild(x); }
+      else c.style.paddingRight = "14px";
+      box.appendChild(c);
+    });
+    $("#lobbyWait").textContent = "You're in. Waiting for " + G.host + " to start.";
+    document.querySelectorAll(".optrow").forEach(row => row.querySelectorAll(".opt").forEach(o => o.classList.toggle("on", o.dataset.v === String(G[row.dataset.k]))));
+    return show("s-lobby");
+  }
+  if (G.phase === "end") {
+    const top = standings[0][1], winners = standings.filter(r => r[1] === top).map(r => r[0]);
+    $("#endTitle").textContent = top === 0 ? "No points scored 😅" : winners.length > 1 ? "It's a tie! 🤝" : winners[0] + " wins!";
+    scoreRows($("#endScores"), standings);
+    party("end" + G.seq, top > 0);
+    return show("s-end");
+  }
+  GAME.render();
+}
+/* Wheel helper shared by wheel games. Returns true while the wheel screen should stay up. */
+function wheelView(waiting) {
+  if (waiting) { if (!animating) Wheel.set(G.wheel); return true; }
+  if (animated === G.spinId) return false;
+  if (animating !== G.spinId) {
+    const id = G.spinId; animating = id;
+    Wheel.spin(G.wheel, G.win, () => { if (animating === id) { animated = id; animating = null; render(); } });
+  }
+  return true;
+}
+
+/* ---------- timer, sound, confetti ---------- */
+function timeLeft() { return G.paused ? G.remaining : (G.endAt - (Date.now() + offset)) / 1000; }
+function paintTimer(total) {
+  const left = timeLeft(), s = Math.max(0, Math.ceil(left)), t = $("#timer"), ring = $("#ringFill");
+  if (!t) return;
+  t.textContent = s >= 60 ? Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") : s;
+  const low = s <= 10 && s > 0 && !G.paused;
+  t.classList.toggle("low", low);
+  if (ring) { const C = 565.5; ring.style.strokeDashoffset = C * (1 - Math.max(0, Math.min(1, left / total))); ring.style.stroke = s <= 10 ? "var(--red)" : "var(--teal)"; }
+  if (s !== lastWhole) {
+    if (s <= 5 && s > 0 && !G.paused) beep(660, 0.12);
+    if (s === 0 && lastWhole > 0) { beep(220, 0.9, 0.3); if (navigator.vibrate) navigator.vibrate([300, 100, 300]); }
+    lastWhole = s;
+  }
+}
+let audio = null;
+function initAudio() { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === "suspended") audio.resume(); } catch (e) {} }
+function beep(freq, dur, vol) {
+  if (!audio) return;
+  try { const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = freq; g.gain.value = vol || 0.2; o.connect(g); g.connect(audio.destination); o.start(); o.stop(audio.currentTime + dur); } catch (e) {}
+}
+function party(key, on) {
+  if (key === partyKey) return; partyKey = key;
+  if (!on) return;
+  beep(880, 0.15); setTimeout(() => beep(1175, 0.25), 150);
+  const c = $("#confetti"); if (!c || !c.getContext) return;
+  const x = c.getContext("2d"); if (!x || !window.requestAnimationFrame) return;
+  c.width = innerWidth; c.height = innerHeight; c.style.display = "block";
+  const cols = ["#ffd23f", "#ff4f8b", "#22d3ee", "#7bed9f", "#b388ff", "#fff"];
+  const bits = Array.from({ length: 110 }, () => ({ x: Math.random() * c.width, y: -20 - Math.random() * c.height * 0.5, vx: (Math.random() - 0.5) * 5, vy: 2 + Math.random() * 5, s: 5 + Math.random() * 7, r: Math.random() * 6, c: pick(cols) }));
+  const t0 = performance.now();
+  (function f(now) {
+    x.clearRect(0, 0, c.width, c.height);
+    bits.forEach(b => { b.x += b.vx; b.y += b.vy; b.vy += 0.05; b.r += 0.2; x.save(); x.translate(b.x, b.y); x.rotate(b.r); x.fillStyle = b.c; x.fillRect(-b.s / 2, -b.s / 4, b.s, b.s / 2); x.restore(); });
+    if (now - t0 < 2600) requestAnimationFrame(f); else { x.clearRect(0, 0, c.width, c.height); c.style.display = "none"; }
+  })(t0);
+}
+
+/* ---------- keep phones in step ---------- */
+function wake() { try { if (navigator.wakeLock) navigator.wakeLock.request("screen").catch(() => {}); } catch (e) {} }
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "visible" || !G) return;
+  if (isHost) { wake(); commit(); } else Net.pub(topicA(), { a: "hello", from: me, id: uid() });
+});
+document.addEventListener("pointerdown", initAudio, { once: true });

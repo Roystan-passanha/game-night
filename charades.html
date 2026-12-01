@@ -3,96 +3,43 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#120b33">
 <title>Dumb Charades | Game Night</title>
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
 <div class="wrap">
   <div class="top"><a href="index.html">← All games</a><span id="topInfo"></span></div>
 
-  <!-- HOME -->
-  <section id="s-home" class="screen active">
-    <h1>Dumb Charades 🎬</h1>
-    <p class="sub">Act the movie. No talking, no lip sync, no pointing at things.</p>
+  <div id="gameSettings">
     <div class="card">
-      <div class="label">Your name</div>
-      <div class="row"><input id="meIn" type="text" maxlength="16" placeholder="Type your name" autocomplete="off"></div>
-    </div>
-    <div id="homeRoom" class="stack" style="display:none">
-      <button class="btn-big" id="joinBtn">Join room</button>
-    </div>
-    <div id="homeMain" class="stack">
-      <button class="btn-big" id="createBtn">Create a room</button>
-      <div class="card">
-        <div class="label">Have a room code?</div>
-        <div class="row">
-          <input id="codeIn" type="text" maxlength="5" placeholder="CODE" autocomplete="off" style="text-transform:uppercase">
-          <button id="joinCodeBtn">Join</button>
-        </div>
+      <div class="label">Movies</div>
+      <div class="row optrow" data-k="cat">
+        <button class="opt" data-v="bolly">Bollywood</button>
+        <button class="opt" data-v="holly">Hollywood</button>
+        <button class="opt" data-v="both">Both</button>
       </div>
     </div>
-    <p class="err" id="homeErr"></p>
-  </section>
+    <div class="card">
+      <div class="label">Group</div>
+      <div class="row optrow" data-k="mode">
+        <button class="opt" data-v="small">Small group<small>Everyone for themselves</small></button>
+        <button class="opt" data-v="teams">Two teams<small>Big group, 4 or more</small></button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="label">Time limit per turn</div>
+      <div class="row optrow" data-k="secs" data-num="1"><button class="opt" data-v="30">30s</button><button class="opt" data-v="60">1 min</button><button class="opt" data-v="90">1:30</button><button class="opt" data-v="120">2 min</button><button class="opt" data-v="180">3 min</button></div>
+      <div class="row" style="margin-top:10px">
+        <input class="optcustom" data-k="secs" type="number" min="10" max="600" inputmode="numeric" placeholder="Or type seconds (10 to 600)">
+      </div>
+    </div>
+  </div>
 
-  <!-- WAIT -->
-  <section id="s-wait" class="screen center">
-    <h2 id="waitMsg">Connecting to room…</h2>
-    <p class="sub" id="waitSub"></p>
-  </section>
-
-  <!-- LOBBY -->
-  <section id="s-lobby" class="screen">
-    <div class="center">
-      <div class="label">Room code</div>
-      <div class="code" id="roomCode"></div>
-      <button class="btn-ghost" id="shareBtn">Share invite link</button>
-      <p class="hint" id="shareHint">Everyone opens the link on their own phone.</p>
-    </div>
-    <div class="card" style="margin-top:14px">
-      <div class="label">Players</div>
-      <div id="chips" class="chips" style="margin-top:0"></div>
-      <div class="row host-only" style="margin-top:12px">
-        <input id="nameIn" type="text" maxlength="16" placeholder="Add someone without a phone" autocomplete="off">
-        <button id="addBtn">Add</button>
-      </div>
-    </div>
-    <p class="sub center guest-only" id="lobbyWait"></p>
-
-    <div class="host-only">
-      <div class="card">
-        <div class="label">Movies</div>
-        <div class="row" id="catRow">
-          <button class="opt" data-v="bolly">Bollywood</button>
-          <button class="opt" data-v="holly">Hollywood</button>
-          <button class="opt" data-v="both">Both</button>
-        </div>
-      </div>
-      <div class="card">
-        <div class="label">Group</div>
-        <div class="row" id="modeRow">
-          <button class="opt" data-v="small">Small group<small>Everyone for themselves</small></button>
-          <button class="opt" data-v="teams">Two teams<small>Big group, 4 or more</small></button>
-        </div>
-      </div>
-      <div class="card">
-        <div class="label">Time limit per turn</div>
-        <div class="row" id="timeRow">
-          <button class="opt" data-v="30">30s</button>
-          <button class="opt" data-v="60">1 min</button>
-          <button class="opt" data-v="90">1:30</button>
-          <button class="opt" data-v="120">2 min</button>
-          <button class="opt" data-v="180">3 min</button>
-        </div>
-        <div class="row" style="margin-top:10px">
-          <input id="customSecs" type="number" min="10" max="600" inputmode="numeric" placeholder="Or type seconds (10 to 600)">
-        </div>
-      </div>
-      <p class="err" id="setupErr"></p>
-      <button class="btn-big" id="startBtn">Start game</button>
-    </div>
-  </section>
-
-  <!-- TEAMS -->
   <section id="s-teams" class="screen">
     <h1>Teams</h1>
     <p class="sub">Shuffled at random.</p>
@@ -104,7 +51,6 @@
     <p class="sub center guest-only">Waiting for the host to start.</p>
   </section>
 
-  <!-- SPIN -->
   <section id="s-spin" class="screen center">
     <div id="turnTag" class="turn-tag"></div>
     <h2 id="spinTitle">Who is acting?</h2>
@@ -115,13 +61,12 @@
     <button class="btn-big" id="spinBtn">Spin the wheel</button>
   </section>
 
-  <!-- REVEAL -->
   <section id="s-reveal" class="screen center">
     <p class="sub">The wheel picked</p>
-    <div class="big-name" id="revealName"></div>
+    <div class="big-name pop" id="revealName"></div>
     <div id="revealMine">
       <p class="sub" id="revealFor"></p>
-      <div class="card">
+      <div class="card movie-card pop">
         <span class="tag" id="movieTag"></span>
         <div class="movie" id="movieName"></div>
       </div>
@@ -136,12 +81,13 @@
     </div>
   </section>
 
-  <!-- ACT -->
   <section id="s-act" class="screen center">
     <p class="sub" id="actWho"></p>
-    <div class="timer" id="timer">60</div>
-    <div class="bar"><i id="barFill"></i></div>
-    <div class="stack" id="actCtl">
+    <div class="ringbox">
+      <svg viewBox="0 0 200 200"><circle class="ring-bg" cx="100" cy="100" r="90"/><circle id="ringFill" class="ring-fill" cx="100" cy="100" r="90"/></svg>
+      <div class="timer" id="timer">60</div>
+    </div>
+    <div class="stack">
       <button class="btn-big btn-teal" id="gotIt">Guessed it!</button>
       <button class="btn-big btn-ghost" id="peek">Hold to peek at movie</button>
       <button class="btn-big btn-ghost host-only" id="pauseBtn">Pause</button>
@@ -150,11 +96,10 @@
     <p class="hint" id="peekTxt">&nbsp;</p>
   </section>
 
-  <!-- RESULT -->
   <section id="s-result" class="screen center">
-    <h1 id="resTitle"></h1>
+    <h1 id="resTitle" class="pop"></h1>
     <p class="sub">The movie was</p>
-    <div class="movie" id="resMovie"></div>
+    <div class="movie pop" id="resMovie"></div>
     <div class="card" id="guesserCard" style="margin-top:16px">
       <div class="label">Who guessed it?</div>
       <div class="row" id="guesserRow"></div>
@@ -162,28 +107,12 @@
     <p class="sub" id="resWait" style="margin-top:14px"></p>
     <button class="btn-big" id="nextTurn" style="margin-top:14px">Next turn</button>
   </section>
-
-  <!-- END -->
-  <section id="s-end" class="screen center">
-    <h1 id="endTitle"></h1>
-    <p class="sub" id="endSub"></p>
-    <button class="btn-big host-only" id="again">Play again</button>
-    <p class="sub guest-only">Waiting for the host to start another game.</p>
-  </section>
-
-  <!-- LIVE SCORES -->
-  <div id="liveCard" style="display:none;margin-top:18px">
-    <div class="card">
-      <div class="label">Live scores <span id="liveTurn"></span></div>
-      <div id="liveScores"></div>
-    </div>
-    <button class="btn-big btn-ghost host-only" id="finish">End game and crown the winner</button>
-  </div>
-  <p class="hint center" id="netHint"></p>
 </div>
-
-<script src="movies.js?v=2"></script>
-<script src="net.js?v=2"></script>
-<script src="charades.js?v=2"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="movies.js?v=3"></script>
+<script src="net.js?v=3"></script>
+<script src="room.js?v=3"></script>
+<script src="wheel.js?v=3"></script>
+<script src="charades.js?v=3"></script>
 </body>
 </html>
