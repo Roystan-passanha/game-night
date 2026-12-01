@@ -82,3 +82,8 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .game.soon{opacity:.6}
 .pill{float:right;font-size:.7rem;padding:3px 10px;border-radius:99px;background:var(--teal);color:#16163a;font-weight:800}
 .game.soon .pill{background:#2b2757;color:var(--muted)}
+
+/* rooms */
+.code{font-size:2.8rem;letter-spacing:8px;font-weight:800;color:var(--yellow);margin:2px 0 10px}
+body:not(.host) .host-only{display:none!important}
+body.host .guest-only{display:none!important}

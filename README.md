@@ -1,6 +1,6 @@
 # Game Night
 
-Party games that run in the browser. One phone, a room full of people, pass the phone around.
+Party games that run in the browser. The host creates a room, everyone joins on their own phone with a 5-character code, and scores update live.
 
 Live: https://roystan-passanha.github.io/game-night/
 
@@ -11,7 +11,7 @@ Live: https://roystan-passanha.github.io/game-night/
 
 ## How it works
 
-Plain HTML, CSS and JavaScript. No build step, no backend. Player names and used movies are kept in the browser's local storage, so each phone runs its own game.
+Plain HTML, CSS and JavaScript, no build step. The host phone owns the game state and publishes it after every change; other phones render it and send actions back. Messages go through the public ntfy.sh relay (`net.js`), which is rate limited and fine for testing. Swap `net.js` for Firebase before a real game night.
 
 ## Add movies
 
