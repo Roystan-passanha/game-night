@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#120b33">
+<title>Mafia | Game Night</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=4">
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+<div class="wrap">
+  <div class="top"><a href="index.html">← All games</a><span id="topInfo"></span></div>
+
+  <div id="gameSettings">
+    <div class="card">
+      <div class="label">Mafia members</div>
+      <div class="row optrow" data-k="mafiaN">
+        <button class="opt" data-v="auto">Auto<small>By group size</small></button>
+        <button class="opt" data-v="1">1</button>
+        <button class="opt" data-v="2">2</button>
+        <button class="opt" data-v="3">3</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="label">Discussion time each day</div>
+      <div class="row optrow" data-k="secs" data-num="1">
+        <button class="opt" data-v="120">2 min</button>
+        <button class="opt" data-v="180">3 min</button>
+        <button class="opt" data-v="300">5 min</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="label">Narrator voice on the host phone</div>
+      <div class="row optrow" data-k="voice">
+        <button class="opt" data-v="on">On</button>
+        <button class="opt" data-v="off">Off</button>
+      </div>
+    </div>
+  </div>
+
+  <section id="s-role" class="screen center">
+    <h2>Your role</h2>
+    <div class="card secret-card" id="roleCard">
+      <div id="roleHidden"><div class="emoji-big">🙈</div><p class="sub">Make sure nobody is looking.</p></div>
+      <div id="roleShown" style="display:none">
+        <div class="emoji-big" id="roleEmoji"></div>
+        <div class="movie" id="roleName"></div>
+        <p class="sub" id="roleNote"></p>
+      </div>
+    </div>
+    <div class="stack">
+      <button class="btn-big" id="roleBtn">Show my role</button>
+      <button class="btn-big btn-teal host-only" id="toNight">Everyone has seen it, start night 1</button>
+    </div>
+    <p class="sub guest-only" style="margin-top:12px">The host starts the night when everyone is ready.</p>
+  </section>
+
+  <section id="s-night" class="screen center">
+    <div class="emoji-big">🌙</div>
+    <h1 id="nightTitle"></h1>
+    <p class="sub" id="nightSub"></p>
+    <div class="row" id="nightRow"></div>
+    <p class="sub" id="nightInfo" style="margin-top:14px"></p>
+    <p class="hint" id="nightProg"></p>
+    <button class="btn-big btn-ghost host-only" id="forceMorning" style="margin-top:10px">Someone stuck? Force morning</button>
+  </section>
+
+  <section id="s-day" class="screen center">
+    <div class="emoji-big">☀️</div>
+    <h1 id="dayTitle"></h1>
+    <div class="card movie-card pop"><div class="prompt" id="dayNews"></div></div>
+    <div class="order" id="aliveBox"></div>
+    <div class="ringbox">
+      <svg viewBox="0 0 200 200"><circle class="ring-bg" cx="100" cy="100" r="90"/><circle id="ringFill" class="ring-fill" cx="100" cy="100" r="90"/></svg>
+      <div class="timer" id="timer">60</div>
+    </div>
+    <div class="stack">
+      <button class="btn-big btn-ghost" id="peekRole">Hold to check your role</button>
+      <button class="btn-big btn-pink host-only" id="toVote">Start voting now</button>
+      <button class="btn-big btn-ghost host-only" id="pauseBtn">Pause</button>
+    </div>
+    <p class="hint" id="peekTxt">&nbsp;</p>
+  </section>
+
+  <section id="s-vote" class="screen center">
+    <h1>Who is Mafia?</h1>
+    <p class="sub" id="voteSub"></p>
+    <div class="row" id="voteRow"></div>
+    <p class="sub" id="voteWait" style="margin-top:14px"></p>
+    <button class="btn-big btn-ghost host-only" id="closeVote" style="margin-top:8px">Close voting now</button>
+  </section>
+
+  <section id="s-verdict" class="screen center">
+    <div class="emoji-big pop" id="verEmoji"></div>
+    <h1 id="verTitle" class="pop"></h1>
+    <p class="sub" id="verSub"></p>
+    <div class="card" style="text-align:left;margin-top:16px"><div class="label">Votes</div><div id="verVotes"></div></div>
+    <button class="btn-big host-only" id="nextNight">Start the next night</button>
+    <p class="sub guest-only">The host starts the next night.</p>
+  </section>
+
+  <section id="s-over" class="screen center">
+    <div class="trophy pop" id="overEmoji"></div>
+    <h1 id="overTitle" class="pop"></h1>
+    <p class="sub" id="overSub"></p>
+    <div class="card" style="text-align:left"><div class="label">Who was who</div><div id="overRoles"></div></div>
+    <div class="stack host-only">
+      <button class="btn-big" id="playAgain">Play again</button>
+      <button class="btn-big btn-ghost" id="finalScores">Show total wins</button>
+    </div>
+    <p class="sub guest-only">Waiting for the host.</p>
+  </section>
+
+  <div class="card" id="ghostBox" style="display:none;text-align:left;margin-top:16px"><div class="label">You are a ghost 👻 Here is who is who</div><div id="ghostRoles"></div></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="net.js?v=4"></script>
+<script src="room.js?v=4"></script>
+<script src="mafia.js?v=4"></script>
+</body>
+</html>

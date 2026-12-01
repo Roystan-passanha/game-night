@@ -9,6 +9,7 @@ Live: https://roystan-passanha.github.io/game-night/
 - **Dumb Charades**: Bollywood, Hollywood or both. A 3D wheel picks who acts, with a time limit per turn. Solo scoring or two teams.
 - **Imposter**: everyone gets the same secret word except the imposter, who only sees the category. One clue each, then vote.
 - **Truth or Dare**: the wheel picks a player, they choose truth or dare, a point for doing it.
+- **Mafia**: the phones are the narrator. Roles are dealt privately, everyone taps at night, the village votes by day.
 - Heads Up, Taboo, Antakshari (planned)
 
 ## How it works

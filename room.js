@@ -181,7 +181,7 @@ function join(code) {
 
 /* ---------- send / apply ---------- */
 function send(a) { a.from = me; a.id = uid(); if (isHost) apply(a); else Net.pub(topicA(), a); }
-function commit() {
+function commit(delay) {
   G.seq++; G.t = Date.now();
   const h = Object.assign({}, H); delete h.seen;
   store.set("gn_host_" + GAME.id, { G, H: h });
@@ -189,7 +189,7 @@ function commit() {
   pubTimer = setTimeout(() => {
     G.t = Date.now();
     Net.pub(topicS(), G).then(ok => { $("#netHint").textContent = ok ? "" : "Offline or rate limited: other phones may not update."; });
-  }, 120);
+  }, delay || 120);
   render();
 }
 function addPlayer(name) {
@@ -210,7 +210,7 @@ function apply(a) {
     case "begin": if (host && G.phase === "lobby" && !GAME.canStart()) { G.players.forEach(p => G.scores[p] = 0); GAME.begin(); } break;
     case "finish": if (host && G.phase !== "lobby") G.phase = "end"; break;
     case "again": if (host) G.phase = "lobby"; break;
-    default: if (GAME.apply(a, host) === false) return;
+    default: { const r = GAME.apply(a, host); if (r === false) return; if (r === "slow") return commit(1500); }
   }
   commit();
 }
