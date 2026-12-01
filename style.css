@@ -277,3 +277,5 @@ body.has-chat #toast{bottom:200px}
 .main-btn:disabled{opacity:1;background:#3a3a40;color:#a5a5ad;box-shadow:0 14px 40px rgba(0,0,0,.6)}
 .screen.active .why:not(:empty){position:fixed;left:16px;right:16px;bottom:86px;max-width:528px;margin:0 auto;z-index:25;text-align:center;padding:9px 12px;border-radius:10px;background:rgba(11,11,13,.94);border:1px solid rgba(232,196,106,.4)}
 body.has-chat .screen.active .why:not(:empty){bottom:130px}
+body.has-chat #rxBtn{bottom:204px}
+body.has-chat #rxTray{bottom:266px}
