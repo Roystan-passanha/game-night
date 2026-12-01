@@ -207,8 +207,7 @@ function join(code) {
 function send(a) { a.from = me; a.id = uid(); if (isHost) apply(a); else Net.pub(topicA(), a); }
 function commit(delay) {
   G.seq++; G.t = Date.now();
-  const h = Object.assign({}, H); delete h.seen;
-  store.set("gn_host_" + GAME.id, { G, H: h });
+  store.set("gn_host_" + GAME.id, { G, H });   // H.seen is kept so replayed actions stay ignored after a refresh
   clearTimeout(pubTimer);
   pubTimer = setTimeout(() => {
     G.t = Date.now();

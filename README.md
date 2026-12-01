@@ -14,7 +14,7 @@ Live: https://roystan-passanha.github.io/game-night/
 
 ## How it works
 
-Plain HTML, CSS and JavaScript, no build step. `room.js` is the shared room layer (create, join, lobby, scores) and each game is a small file that plugs into it. The wheel uses Three.js with a flat canvas fallback, and GSAP handles the motion. The host phone owns the game state and publishes it after every change; other phones render it and send actions back. Messages go through the public ntfy.sh relay (`net.js`), which is rate limited and fine for testing. Swap `net.js` for Firebase before a real game night.
+Plain HTML, CSS and JavaScript, no build step. `room.js` is the shared room layer (create, join, lobby, scores) and each game is a small file that plugs into it. The wheel uses Three.js with a flat canvas fallback, and GSAP handles the motion. The host phone owns the game state and publishes it after every change; other phones render it and send actions back. Messages go through a Firebase Realtime Database (`net.js`) using its REST and streaming API, with rules that only allow 5-character room paths.
 
 ## Add movies
 

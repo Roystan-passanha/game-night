@@ -1,20 +1,33 @@
-/* Realtime transport. Prototype uses the public ntfy.sh relay: no account, but rate limited.
-   To move to Firebase later, replace pub and sub here and nothing else changes. */
+/* Realtime transport on Firebase Realtime Database, using its REST and streaming API (no SDK).
+   Topics look like "gamenight-CODE-state|act|chat" and map to /r/CODE/state|act|chat.
+   "state" holds one value that is replaced; "act" and "chat" are queues that are appended to. */
 const Net = {
-  base: "https://ntfy.sh/",
+  db: "https://game-night-92f94-default-rtdb.asia-southeast1.firebasedatabase.app",
   ok: true,
+  at(topic) { const p = topic.split("-"); return { url: this.db + "/r/" + p[1] + "/" + p[2] + ".json", kind: p[2] }; },
   pub(topic, obj) {
-    return fetch(this.base + topic, { method: "POST", body: JSON.stringify(obj) })
+    const t = this.at(topic);
+    return fetch(t.url, { method: t.kind === "state" ? "PUT" : "POST", body: JSON.stringify({ j: JSON.stringify(obj) }) })   // wrapped as a string: Firebase drops empty arrays and nulls
       .then(r => { this.ok = r.ok; return r.ok; })
       .catch(() => { this.ok = false; return false; });
   },
-  /* topic may be several topics joined with commas; onMsg gets (message, topic) */
-  sub(topic, onMsg, onOpen) {
-    const es = new EventSource(this.base + topic + "/sse");
-    es.onopen = () => { if (onOpen) onOpen(); };
-    es.onmessage = e => {
-      try { const d = JSON.parse(e.data); if (d.message) onMsg(JSON.parse(d.message), d.topic); } catch (x) {}
-    };
-    return es;
+  /* topics may be several joined with commas; onMsg gets (message, topic); onOpen fires when the first stream (re)connects */
+  sub(topics, onMsg, onOpen) {
+    return topics.split(",").map((topic, i) => {
+      const t = this.at(topic);
+      const es = new EventSource(t.url + (t.kind === "state" ? "" : "?orderBy=%22%24key%22&limitToLast=1"));
+      if (i === 0) es.onopen = () => { if (onOpen) onOpen(); };
+      const dec = m => onMsg(JSON.parse(m.j), topic);
+      const on = e => {
+        try {
+          const d = JSON.parse(e.data); if (!d || d.data == null) return;
+          if (t.kind === "state") { if (d.path === "/") dec(d.data); }
+          else if (d.path === "/") Object.values(d.data).forEach(dec);
+          else if (d.path.split("/").length === 2) dec(d.data);
+        } catch (x) {}
+      };
+      es.addEventListener("put", on); es.addEventListener("patch", on);
+      return es;
+    });
   }
 };
