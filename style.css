@@ -244,3 +244,11 @@ body.night .stars{opacity:.9}
 .rx.solo span{background:transparent;border:0;box-shadow:none;font-size:3.4rem;padding:0;line-height:1}
 .rx small{font-size:.72rem;color:#d6d6dc;background:rgba(0,0,0,.55);padding:2px 8px;border-radius:99px}
 @keyframes rxup{0%{transform:translateY(30px) scale(.4);opacity:0}12%{transform:translateY(0) scale(1.15);opacity:1}22%{transform:translateY(-12px) scale(1)}80%{opacity:1}100%{transform:translateY(-52vh) scale(1);opacity:0}}
+
+/* trivia */
+.ansbtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px 16px;font-size:1.05rem;min-height:56px}
+.ansbtn b{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:rgba(255,255,255,.1);font-size:.85rem;font-weight:500}
+.ansbtn:disabled{opacity:1;cursor:default}
+.ansbtn:disabled:not(.on):not(.right){opacity:.5}
+.ansbtn.right{background:rgba(126,224,168,.16);border-color:rgba(126,224,168,.8);color:#c4f5d8}
+.ansbtn.wrong{background:rgba(255,107,107,.14);border-color:rgba(255,107,107,.7);color:#ffb3b3}

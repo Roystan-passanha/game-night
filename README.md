@@ -12,11 +12,12 @@ Live: https://roystan-passanha.github.io/game-night/
 - **Mafia**: the phones are the narrator. Roles are dealt privately, everyone taps at night, the village votes by day.
 - **Sketch & Guess**: one player draws on their phone, strokes stream live, everyone else types guesses.
 - **Forehead**: phone on your forehead, the group gives clues, tilt down for correct and up to pass.
+- **Trivia**: pick a category and answer on your own phone. Solo, everyone for themselves, or two teams.
 - Antakshari (planned)
 
 ## How it works
 
-Plain HTML, CSS and JavaScript, no build step. `room.js` is the shared room layer (create, join, lobby, scores) and each game is a small file that plugs into it. The wheel uses Three.js with a flat canvas fallback, and GSAP handles the motion. The host phone owns the game state and publishes it after every change; other phones render it and send actions back. Messages go through a Firebase Realtime Database (`net.js`) using its REST and streaming API, with rules that only allow 5-character room paths.
+Plain HTML, CSS and JavaScript, no build step. `room.js` is the shared room layer (create, join, lobby, scores) and each game is a small file that plugs into it. The wheel uses Three.js with a flat canvas fallback, and GSAP handles the motion. The host phone owns the game state and publishes it after every change; other phones render it and send actions back. The host also writes a heartbeat. If it stops, the next phone in line loads the saved private state and takes over as host. Messages go through a Firebase Realtime Database (`net.js`) using its REST and streaming API, with rules that only allow 5-character room paths.
 
 ## Add movies
 

@@ -8,11 +8,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
 <div class="wrap">
-  <div class="nav"><b>Game Night</b><span>6 games live</span></div>
+  <div class="nav"><b>Game Night</b><span>7 games live</span></div>
 
   <div class="hero">
     <div class="badge"><i></i>Everyone plays on their own phone</div>
@@ -52,6 +52,11 @@
       <div><h3>Sketch &amp; Guess</h3><p>One player draws on their phone, everyone else types guesses live.</p></div>
       <span class="go">→</span>
     </a>
+    <a class="card game" href="trivia.html">
+      <div class="tile">🧠</div>
+      <div><h3>Trivia</h3><p>Pick a category. Play solo, against friends, or as two teams.</p></div>
+      <span class="go">→</span>
+    </a>
     <a class="card game" href="heads.html">
       <div class="tile">🤳</div>
       <div><h3>Forehead</h3><p>Phone on your forehead. The group gives clues, you tilt to score.</p></div>
@@ -65,11 +70,11 @@
   </div>
   <p class="foot">Built by Roystan Passanha</p>
 </div>
-<script src="facets.js?v=13"></script>
+<script src="facets.js?v=14"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-<script src="net.js?v=13"></script>
+<script src="net.js?v=14"></script>
 <script>
-const PAGES = { charades: "charades.html", mafia: "mafia.html", imposter: "imposter.html", truth: "truth.html", sketch: "sketch.html", heads: "heads.html" };
+const PAGES = { charades: "charades.html", mafia: "mafia.html", imposter: "imposter.html", truth: "truth.html", sketch: "sketch.html", heads: "heads.html", trivia: "trivia.html" };
 const codeIn = document.getElementById("hubCode"), err = document.getElementById("hubErr");
 function hubJoin() {
   const code = codeIn.value.toUpperCase().replace(/[^A-Z0-9]/g, "");

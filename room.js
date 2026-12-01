@@ -173,11 +173,17 @@ const Room = {
 
     const saved = store.get("gn_host_" + GAME.id, null);   // resume as host after a refresh
     if (saved && saved.G && room && saved.G.code === room && me === saved.G.host) {
-      G = saved.G; H = Object.assign({ seen: {} }, saved.H || {});
-      if (G.endAt && !G.paused && GAME.timed && GAME.timed()) { G.paused = true; G.remaining = Math.max(0, (G.endAt - Date.now()) / 1000); }
-      animated = G.spinId || null; becomeHost(); commit();
+      const resume = () => {
+        G = saved.G; H = Object.assign({ seen: {} }, saved.H || {});
+        animated = G.spinId || null; becomeHost(); commit();
+      };
+      Net.get(topicS()).then(s => { if (s && s.host !== me) join(room); else { if (s && s.seq > saved.G.seq) saved.G = s; resume(); } }).catch(resume);
     }
-    setInterval(() => { if (G && GAME.tick) GAME.tick(); }, 250);
+    setInterval(() => {
+      const now = Date.now(), gap = now - lastTick; lastTick = now;
+      if (isHost && G && gap > 8000) return verifyHost();
+      if (G && GAME.tick && !suspect) GAME.tick();
+    }, 250);
   }
 };
 function readMe() {
@@ -186,26 +192,71 @@ function readMe() {
   store.set("gn_me", me); $("#homeErr").textContent = ""; return true;
 }
 function setUrl() { try { history.replaceState(null, "", location.pathname + "?room=" + room); } catch (e) {} }
-function becomeHost() {
-  isHost = true; document.body.classList.add("host"); setUrl();
-  es = Net.sub(withChat(topicA()), (a, t) => { if (t === topicC()) return chatIn(a); if (t === topicD()) return GAME.onDraw(a); if (!a || !a.id || H.seen[a.id]) return; H.seen[a.id] = 1; apply(a); });
-  wake();
+function becomeHost() { isHost = true; document.body.classList.add("host"); setUrl(); connect(); wake(); lastTick = Date.now(); Net.pub(topicB(), ++beatN); }
+
+/* ---------- connections, and handing the host job to another phone ----------
+   The host phone referees the game. It writes a heartbeat every few seconds. If the heartbeat stops
+   (phone locked, tab closed, no signal), the next phone in line picks up the saved private state and
+   becomes the host, so the game carries on. */
+let subs = [], joined = false, suspect = false, pendingActs = [], lastTick = Date.now(), beatN = 0, beatSeen, beatStale = 0, taking = false;
+const topicP = () => "gamenight-" + room + "-priv";
+const topicB = () => "gamenight-" + room + "-beat";
+function onState(s) {
+  if (!s || s.code !== room) return;
+  if (s.game !== GAME.id) { $("#waitMsg").textContent = "Room " + room + " is playing a different game"; $("#waitSub").textContent = "Ask the host for the invite link."; return; }
+  if (isHost) {
+    if (s.host !== me && s.seq > G.seq) demote(s);            // someone took over while this phone was away
+    else if (s.host !== me && !suspect) commit();             // a stale write from an old host: put the current state back
+    return;
+  }
+  if (G && s.seq <= G.seq) return;
+  G = s; offset = s.t - Date.now(); render();
 }
+function connect() {
+  subs.forEach(e => { try { e.close(); } catch (x) {} });
+  subs = Net.sub(withChat(topicS()), (m, t) => t === topicC() ? chatIn(m) : t === topicD() ? GAME.onDraw(m) : onState(m),
+    () => { if (!isHost) { Net.pub(topicA(), { a: joined ? "hello" : "join", name: me, from: me, id: uid() }); joined = true; } });
+  if (isHost) subs = subs.concat(Net.sub(topicA(), a => { if (!a || !a.id || H.seen[a.id]) return; H.seen[a.id] = 1; apply(a); }));
+}
+function demote(s) {
+  isHost = false; suspect = false; pendingActs = []; joined = true;
+  G = s; offset = s.t - Date.now(); beatStale = 0; connect(); render();
+  toast(s.host + " took over as host while this phone was away");
+}
+function verifyHost() {           // this phone may have been asleep: check nobody took over before touching the game
+  if (suspect) return; suspect = true;
+  const done = () => { suspect = false; lastTick = Date.now(); const q = pendingActs; pendingActs = []; q.forEach(apply); if (isHost) commit(); };
+  Net.get(topicS()).then(s => { if (s && s.host !== me && s.seq >= G.seq) demote(s); else done(); }).catch(done);
+}
+function takeOver() {
+  if (taking || isHost) return; taking = true;
+  Promise.all([Net.get(topicB()), Net.get(topicS()), Net.get(topicP()), Net.list(topicA())]).then(([b, s, priv, acts]) => {
+    if (b !== beatSeen || !s || s.host !== G.host) { beatSeen = b; beatStale = 0; return; }     // the host is back, or someone else already took over
+    const old = s.host;
+    G = s; ["endAt", "startAt"].forEach(k => { if (G[k]) G[k] -= offset; }); offset = 0;         // move the timers onto this phone's clock
+    H = Object.assign({ seen: {} }, priv || {}); H.seen = H.seen || {};
+    G.host = me; becomeHost();
+    acts.forEach(a => { if (a && a.id && !H.seen[a.id]) { H.seen[a.id] = 1; apply(a); } });      // anything players tapped while nobody was refereeing
+    commit(); toast("You are the host now. " + old + " dropped out.");
+  }).catch(() => {}).then(() => { taking = false; });
+}
+setInterval(() => {               // host: heartbeat. Others: watch it.
+  if (!G || !room) return;
+  if (isHost) { if (!suspect) Net.pub(topicB(), ++beatN); return; }
+  Net.get(topicB()).then(b => {
+    if (b !== beatSeen) { beatSeen = b; beatStale = 0; return; }
+    beatStale++;
+    const line = (G.phones || []).filter(p => p !== G.host), rank = line.indexOf(me);
+    if (rank >= 0 && beatStale >= 3 + rank) takeOver();
+  }).catch(() => {});
+}, 5000);
 function join(code) {
   if (!readMe()) return;
   code = cleanCode(code);
   if (code.length < 5) { $("#homeErr").textContent = "Room codes have 5 characters."; return; }
   initAudio(); room = code; setUrl();
   $("#waitMsg").textContent = "Connecting to room " + room + "…"; $("#waitSub").textContent = ""; show("s-wait");
-  let first = true;
-  es = Net.sub(withChat(topicS()), (s, t) => {
-    if (t === topicC()) return chatIn(s);
-    if (t === topicD()) return GAME.onDraw(s);
-    if (!s || s.code !== room) return;
-    if (s.game !== GAME.id) { $("#waitMsg").textContent = "Room " + room + " is playing a different game"; $("#waitSub").textContent = "Ask the host for the invite link."; return; }
-    if (G && s.seq <= G.seq && s.host === G.host) return;
-    G = s; offset = s.t - Date.now(); render();
-  }, () => { Net.pub(topicA(), { a: first ? "join" : "hello", name: me, from: me, id: uid() }); first = false; });
+  joined = false; connect();
   let tries = 0;
   const retry = setInterval(() => {
     if (G) return clearInterval(retry);
@@ -217,12 +268,14 @@ function join(code) {
 /* ---------- send / apply ---------- */
 function send(a) { a.from = me; a.id = uid(); if (isHost) apply(a); else Net.pub(topicA(), a); }
 function commit(delay) {
+  if (suspect) return;
   G.seq++; G.t = Date.now();
   store.set("gn_host_" + GAME.id, { G, H });   // H.seen is kept so replayed actions stay ignored after a refresh
   clearTimeout(pubTimer);
   pubTimer = setTimeout(() => {
     G.t = Date.now();
-    Net.pub(topicS(), G).then(ok => { $("#netHint").textContent = ok ? "" : "Offline or rate limited: other phones may not update."; });
+    Net.pub(topicS(), G).then(ok => { $("#netHint").textContent = ok ? "" : "Offline: other phones may not update."; });
+    Net.pub(topicP(), H);        // private host data, so another phone can take over
   }, delay || 120);
   render();
 }
@@ -237,7 +290,9 @@ function addPlayer(name) {
 function mergeWaiting() { (G.waiting || []).forEach(n => { G.players.push(n); G.scores[n] = 0; }); G.waiting = []; }
 function apply(a) {
   if (!G) return;
+  if (suspect) { pendingActs.push(a); return; }
   const host = a.from === G.host;
+  if ((a.a === "join" || a.a === "hello") && a.from && a.from !== G.host && !(G.phones = G.phones || []).includes(a.from)) G.phones.push(a.from);
   switch (a.a) {
     case "join": addPlayer(a.name); break;
     case "hello": break;
@@ -270,6 +325,7 @@ function scoreRows(box, rows) {
 function playerStandings() { return G.players.map(p => [p, G.scores[p] || 0]).sort((a, b) => b[1] - a[1]); }
 function render() {
   if (!G) return;
+  document.body.classList.toggle("host", isHost);
   const standings = GAME.standings ? GAME.standings() : playerStandings();
   $("#topInfo").textContent = "Room " + G.code + (isHost ? " · host" : "") + " ⧉";
   const inGame = G.phase !== "lobby" && G.phase !== "end" && (!GAME.hideLive || !GAME.hideLive());
@@ -360,7 +416,7 @@ function party(key, on) {
 function wake() { try { if (navigator.wakeLock) navigator.wakeLock.request("screen").catch(() => {}); } catch (e) {} }
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState !== "visible" || !G) return;
-  if (isHost) { wake(); commit(); } else Net.pub(topicA(), { a: "hello", from: me, id: uid() });
+  if (isHost) { wake(); verifyHost(); } else Net.pub(topicA(), { a: "hello", from: me, id: uid() });
 });
 document.addEventListener("pointerdown", initAudio, { once: true });
 
