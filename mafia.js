@@ -15,6 +15,19 @@ function say(key, text) {
   if (!isHost || G.voice !== "on" || spoken === key) return; spoken = key;
   try { if (window.speechSynthesis) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.rate = 0.95; speechSynthesis.speak(u); } } catch (e) {}
 }
+let sceneKey = null, sceneT = [];
+function scene(key, frames) {          // full-screen cutscene, played once per key
+  if (sceneKey === key) return; sceneKey = key;
+  sceneT.forEach(clearTimeout); sceneT = [];
+  const sc = $("#scene"); sc.classList.add("on");
+  frames.forEach((f, i) => sceneT.push(setTimeout(() => {
+    const e = $("#sceneEmoji"); e.className = ""; void e.offsetWidth; e.textContent = f.e; e.className = f.a || "";
+    $("#sceneText").textContent = f.t || ""; $("#sceneSub").textContent = f.s || "";
+    sc.classList.remove("red");
+    if (f.red) { void sc.offsetWidth; sc.classList.add("red"); beep(140, 0.35, 0.3); try { if (navigator.vibrate) navigator.vibrate(250); } catch (x) {} }
+  }, i * 1200)));
+  sceneT.push(setTimeout(() => sc.classList.remove("on"), frames.length * 1200 + 1400));
+}
 function winner() {
   const m = alive().filter(p => G.roles[p] === "mafia").length, v = alive().length - m;
   return m === 0 ? "village" : m >= v ? "mafia" : null;
@@ -47,7 +60,14 @@ function tallyVote() {
 
 Room.init({
   id: "mafia", title: "Mafia 🔪", sub: "The phones are the narrator. Mafia kill at night, the village votes by day.",
-  allowNoPhone: false, settings: ["mafiaN", "secs", "voice"],
+  allowNoPhone: false, settings: ["mafiaN", "secs", "voice"], chat: true, lateJoin: "wait",
+  chatChannel() {
+    if (!G.roles[me] || G.phase === "lobby" || G.phase === "over" || G.phase === "role") return { ch: "all", note: "" };
+    if (G.dead.includes(me)) return { ch: "ghost", note: "Ghost chat. The living can't see this." };
+    if (G.phase === "night") return G.roles[me] === "mafia" && mafiaOf().length > 1 ? { ch: "mafia", note: "Mafia only. Nobody else can see this." } : { ch: null, note: "Chat is closed at night." };
+    return { ch: "all", note: "" };
+  },
+  chatSees(ch) { return ch === "all" || G.phase === "over" || (ch === "ghost" && G.dead.includes(me)) || (ch === "mafia" && G.roles[me] === "mafia"); },
   defaults: { mafiaN: "auto", secs: 180, voice: "on", day: 0, roles: {}, dead: [], acted: [], mpicks: {}, last: null, verdict: null, won: null, endAt: 0, paused: false, remaining: 0 },
   hideLive() { return true; },
   timed() { return G.phase === "day"; },
@@ -96,6 +116,7 @@ Room.init({
   },
   render() {
     const role = G.roles[me], R = ROLE[role] || ROLE.villager, dead = G.dead.includes(me), live = alive();
+    document.body.classList.toggle("night", G.phase === "night");
     const ghost = $("#ghostBox");
     ghost.style.display = dead && ["night", "day", "vote", "verdict"].includes(G.phase) ? "" : "none";
     if (dead) { const b = $("#ghostRoles"); b.innerHTML = ""; G.players.forEach(p => { const d = el("div", "score"); d.appendChild(el("span", "", p + (G.dead.includes(p) ? " 💀" : ""))); d.appendChild(el("b", "", ROLE[G.roles[p]].e + " " + ROLE[G.roles[p]].n)); b.appendChild(d); }); }
@@ -113,7 +134,13 @@ Room.init({
     if (G.phase === "night") {
       roleOpen = false;
       say("n" + G.day, "Night " + G.day + ". Everyone look at your own phone and make your choice.");
+      scene("n" + G.day, [{ e: "🌆", t: "Night " + G.day, s: "The city goes to sleep…" }, { e: "😴", t: "Eyes on your own phone", s: "Everyone makes a choice." }]);
       $("#nightTitle").textContent = "Night " + G.day;
+      const sl = $("#sleepers"); sl.innerHTML = "";
+      G.players.forEach(p => {
+        const gone = G.dead.includes(p), done = G.acted.includes(p) || (p === me && iTapped());
+        const d = el("div", "sleeper " + (gone ? "gone" : done ? "asleep" : "awake")); d.appendChild(el("i", "", gone ? "💀" : done ? "😴" : "👀")); d.appendChild(el("span", "", p)); sl.appendChild(d);
+      });
       const row = $("#nightRow"); row.innerHTML = ""; let info = "";
       if (dead) { $("#nightSub").textContent = "You are dead. Stay quiet and watch."; }
       else if (iTapped()) {
@@ -133,6 +160,9 @@ Room.init({
     if (G.phase === "day") {
       const news = G.last.killed ? G.last.killed + " was killed in the night." : G.last.saved ? "Nobody died. The Doctor saved someone." : "Nobody died tonight.";
       say("d" + G.day, "Morning. " + news + " Discuss.");
+      scene("d" + G.day, G.last.killed ? [{ e: "🌙", t: "In the dead of night…" }, { e: "🔪", a: "stab", red: true, t: "The Mafia struck" }, { e: "💀", a: "shake", t: G.last.killed === me ? "You were killed" : G.last.killed + " was killed", s: "Rest in peace." }]
+        : G.last.saved ? [{ e: "🔪", a: "stab", t: "The Mafia struck…" }, { e: "🩺", t: "…but the Doctor got there first", s: "Nobody died tonight." }]
+        : [{ e: "🌅", t: "A quiet night", s: "Nobody died." }]);
       $("#dayTitle").textContent = "Day " + G.day; $("#dayNews").textContent = news;
       const box = $("#aliveBox"); box.innerHTML = "";
       G.players.forEach(p => { const c = el("span", "chip", (G.dead.includes(p) ? "💀 " : "") + p + (p === me ? " (you)" : "")); if (G.dead.includes(p)) c.style.opacity = ".45"; box.appendChild(c); });
@@ -155,6 +185,7 @@ Room.init({
     if (G.phase === "verdict") {
       const v = G.verdict;
       say("r" + G.day, v.out ? v.out + " was voted out. They were " + ROLE[v.role].n + "." : "Nobody was voted out.");
+      scene("r" + G.day, v.out ? [{ e: "⚖️", t: "The village has decided" }, { e: v.role === "mafia" ? "🎉" : "😬", a: "shake", t: (v.out === me ? "You are" : v.out + " is") + " out", s: "They were " + ROLE[v.role].e + " " + ROLE[v.role].n + "." }] : [{ e: "🤷", t: "Nobody is out", s: "The vote was tied or skipped." }]);
       $("#verEmoji").textContent = v.out ? (v.role === "mafia" ? "🎉" : "😬") : "🤷";
       $("#verTitle").textContent = v.out ? v.out + " is out" : "Nobody is out";
       $("#verSub").textContent = v.out ? "They were " + ROLE[v.role].e + " " + ROLE[v.role].n + "." : "The vote was tied or skipped.";
@@ -166,10 +197,13 @@ Room.init({
     if (G.phase === "over") {
       const m = G.won === "mafia";
       say("o" + G.seq, m ? "The Mafia win." : "The village wins.");
+      const byVote = G.verdict && G.verdict.out && G.dead[G.dead.length - 1] === G.verdict.out;
+      scene("o" + G.day + G.won, [byVote ? { e: "⚖️", t: G.verdict.out + " was voted out" } : { e: "🔪", a: "stab", red: true, t: (G.last && G.last.killed ? G.last.killed + " was killed" : "The Mafia struck") }, { e: m ? "😈" : "🎉", a: "shake", t: m ? "The Mafia win" : "The village wins" }]);
+      const waitingN = (G.waiting || []).length;
       $("#overEmoji").textContent = m ? "😈" : "🎉";
       $("#overTitle").textContent = m ? "The Mafia win" : "The village wins";
       const lastLine = G.phase === "over" && G.verdict && G.verdict.out && G.dead[G.dead.length - 1] === G.verdict.out ? G.verdict.out + " was voted out. " : G.last && G.last.killed && G.dead[G.dead.length - 1] === G.last.killed ? G.last.killed + " was killed in the night. " : "";
-      $("#overSub").textContent = lastLine + (m ? "The Mafia now outnumber the village." : "Every Mafia member is out.");
+      $("#overSub").textContent = lastLine + (m ? "The Mafia now outnumber the village." : "Every Mafia member is out.") + (waitingN ? " " + G.waiting.join(", ") + (waitingN > 1 ? " are" : " is") + " waiting to join the next game." : "");
       const box = $("#overRoles"); box.innerHTML = "";
       G.players.forEach(p => { const d = el("div", "score"); d.appendChild(el("span", "", (G.dead.includes(p) ? "💀 " : "") + p + (p === me ? " (you)" : ""))); d.appendChild(el("b", "", ROLE[G.roles[p]].e + " " + ROLE[G.roles[p]].n)); box.appendChild(d); });
       party("maf" + G.seq, (role === "mafia") === m);
@@ -191,3 +225,4 @@ const pr = $("#peekRole");
 pr.addEventListener("pointerdown", e => { e.preventDefault(); if (G) $("#peekTxt").textContent = ROLE[G.roles[me]].n + (checks.length ? " · " + checks.join(", ") : ""); });
 ["pointerup", "pointerleave", "pointercancel"].forEach(ev => pr.addEventListener(ev, () => { $("#peekTxt").innerHTML = "&nbsp;"; }));
 pr.addEventListener("contextmenu", e => e.preventDefault());
+$("#scene").onclick = () => { sceneT.forEach(clearTimeout); $("#scene").classList.remove("on"); };

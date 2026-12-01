@@ -8,11 +8,12 @@ const Net = {
       .then(r => { this.ok = r.ok; return r.ok; })
       .catch(() => { this.ok = false; return false; });
   },
+  /* topic may be several topics joined with commas; onMsg gets (message, topic) */
   sub(topic, onMsg, onOpen) {
     const es = new EventSource(this.base + topic + "/sse");
     es.onopen = () => { if (onOpen) onOpen(); };
     es.onmessage = e => {
-      try { const d = JSON.parse(e.data); if (d.message) onMsg(JSON.parse(d.message)); } catch (x) {}
+      try { const d = JSON.parse(e.data); if (d.message) onMsg(JSON.parse(d.message), d.topic); } catch (x) {}
     };
     return es;
   }

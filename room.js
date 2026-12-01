@@ -34,6 +34,8 @@ function show(id) {
 }
 const topicS = () => "gamenight-" + room + "-state";
 const topicA = () => "gamenight-" + room + "-act";
+const topicC = () => "gamenight-" + room + "-chat";
+const withChat = t => GAME.chat ? t + "," + topicC() : t;
 
 const HOME_HTML = `
 <section id="s-home" class="screen active">
@@ -92,7 +94,22 @@ const END_HTML = `
   <button class="btn-big btn-ghost host-only" id="finish">End game and crown the winner</button>
 </div>
 <p class="hint center" id="netHint"></p>
+<section id="s-waitroom" class="screen center">
+  <div class="emoji-big">🍿</div>
+  <h1>You're in the waiting room</h1>
+  <p class="sub" id="waitRoomSub"></p>
+  <div class="order" id="waitRoomList"></div>
+</section>
 <canvas id="confetti"></canvas>`;
+const CHAT_HTML = `
+<div id="chat" class="chat" style="display:none">
+  <button id="chatToggle" class="chat-bar">💬 Chat <span id="chatBadge"></span></button>
+  <div class="chat-panel">
+    <div id="chatLog"></div>
+    <p class="hint" id="chatNote"></p>
+    <div class="row"><input id="chatIn" type="text" maxlength="200" placeholder="Message" autocomplete="off"><button id="chatSend">Send</button></div>
+  </div>
+</div>`;
 
 const Room = {
   init(game) {
@@ -101,6 +118,12 @@ const Room = {
     $(".top").insertAdjacentHTML("afterend", HOME_HTML);
     wrap.insertAdjacentHTML("beforeend", END_HTML);
     const gs = $("#gameSettings"); if (gs) $("#settingsSlot").appendChild(gs);
+    if (GAME.chat) {
+      document.body.insertAdjacentHTML("beforeend", CHAT_HTML); document.body.classList.add("has-chat");
+      $("#chatToggle").onclick = () => { chatOpen = !chatOpen; if (chatOpen) chatUnread = 0; renderChat(); if (chatOpen) $("#chatIn").focus(); };
+      $("#chatSend").onclick = chatSend;
+      $("#chatIn").addEventListener("keydown", e => { if (e.key === "Enter") chatSend(); });
+    }
     $("#gTitle").textContent = GAME.title; $("#gSub").textContent = GAME.sub;
     if (!GAME.allowNoPhone) $("#addRow").remove();
     $("#meIn").value = me;
@@ -155,7 +178,7 @@ function readMe() {
 function setUrl() { try { history.replaceState(null, "", location.pathname + "?room=" + room); } catch (e) {} }
 function becomeHost() {
   isHost = true; document.body.classList.add("host"); setUrl();
-  es = Net.sub(topicA(), a => { if (!a || !a.id || H.seen[a.id]) return; H.seen[a.id] = 1; apply(a); });
+  es = Net.sub(withChat(topicA()), (a, t) => { if (t === topicC()) return chatIn(a); if (!a || !a.id || H.seen[a.id]) return; H.seen[a.id] = 1; apply(a); });
   wake();
 }
 function join(code) {
@@ -165,7 +188,8 @@ function join(code) {
   initAudio(); room = code; setUrl();
   $("#waitMsg").textContent = "Connecting to room " + room + "…"; $("#waitSub").textContent = ""; show("s-wait");
   let first = true;
-  es = Net.sub(topicS(), s => {
+  es = Net.sub(withChat(topicS()), (s, t) => {
+    if (t === topicC()) return chatIn(s);
     if (!s || s.code !== room) return;
     if (s.game !== GAME.id) { $("#waitMsg").textContent = "Room " + room + " is playing a different game"; $("#waitSub").textContent = "Ask the host for the invite link."; return; }
     if (G && s.seq <= G.seq && s.host === G.host) return;
@@ -194,10 +218,13 @@ function commit(delay) {
 }
 function addPlayer(name) {
   name = cleanName(name);
-  if (!name || G.players.some(p => p.toLowerCase() === name.toLowerCase())) return;
+  const has = l => (l || []).some(p => p.toLowerCase() === name.toLowerCase());
+  if (!name || has(G.players) || has(G.waiting)) return;
+  if (GAME.lateJoin === "wait" && G.phase !== "lobby") { (G.waiting = G.waiting || []).push(name); return; }   // sits out until the next game
   G.players.push(name); G.scores[name] = 0;
   if (GAME.onJoin) GAME.onJoin(name);
 }
+function mergeWaiting() { (G.waiting || []).forEach(n => { G.players.push(n); G.scores[n] = 0; }); G.waiting = []; }
 function apply(a) {
   if (!G) return;
   const host = a.from === G.host;
@@ -205,11 +232,12 @@ function apply(a) {
     case "join": addPlayer(a.name); break;
     case "hello": break;
     case "add": if (host && GAME.allowNoPhone) addPlayer(a.name); break;
-    case "remove": if (host && G.phase === "lobby" && a.name !== G.host) { G.players = G.players.filter(p => p !== a.name); delete G.scores[a.name]; } break;
+    case "remove": if (host && a.name !== G.host && (G.waiting || []).includes(a.name)) { G.waiting = G.waiting.filter(p => p !== a.name); break; }
+      if (host && G.phase === "lobby" && a.name !== G.host) { G.players = G.players.filter(p => p !== a.name); delete G.scores[a.name]; } break;
     case "set": if (host && GAME.settings.includes(a.k)) G[a.k] = a.v; break;
     case "begin": if (host && G.phase === "lobby" && !GAME.canStart()) { G.players.forEach(p => G.scores[p] = 0); GAME.begin(); } break;
     case "finish": if (host && G.phase !== "lobby") G.phase = "end"; break;
-    case "again": if (host) G.phase = "lobby"; break;
+    case "again": if (host) { G.phase = "lobby"; mergeWaiting(); } break;
     default: { const r = GAME.apply(a, host); if (r === false) return; if (r === "slow") return commit(1500); }
   }
   commit();
@@ -232,6 +260,14 @@ function render() {
   $("#liveCard").style.display = inGame ? "" : "none";
   if (inGame) { scoreRows($("#liveScores"), standings); $("#liveTurn").textContent = GAME.liveNote ? "· " + GAME.liveNote() : ""; }
 
+  renderChat();
+  if ((G.waiting || []).includes(me) && G.phase !== "lobby") {
+    $("#waitRoomSub").textContent = "A game is running. You are in for the next one, as soon as " + G.host + " starts it.";
+    const wb = $("#waitRoomList"); wb.innerHTML = "";
+    G.players.forEach(p => wb.appendChild(el("span", "chip", p))); G.waiting.forEach(p => wb.appendChild(el("span", "chip", "⏳ " + p + (p === me ? " (you)" : ""))));
+    $("#liveCard").style.display = "none";
+    return show("s-waitroom");
+  }
   if (G.phase === "lobby") {
     $("#roomCode").textContent = G.code;
     $("#playerCount").textContent = "(" + G.players.length + ")";
@@ -311,3 +347,42 @@ document.addEventListener("visibilitychange", () => {
   if (isHost) { wake(); commit(); } else Net.pub(topicA(), { a: "hello", from: me, id: uid() });
 });
 document.addEventListener("pointerdown", initAudio, { once: true });
+
+/* ---------- chat (games opt in with chat: true) ---------- */
+let chatLog = [], chatSeen = {}, chatUnread = 0, chatOpen = false, chatLast = 0;
+const chatChan = () => GAME.chatChannel ? GAME.chatChannel() : { ch: "all", note: "" };
+const chatSees = ch => GAME.chatSees ? GAME.chatSees(ch) : true;
+function chatIn(m) {
+  if (!m || !m.id || chatSeen[m.id] || typeof m.text !== "string") return;
+  chatSeen[m.id] = 1;
+  const msg = { from: cleanName(m.from) || "?", text: m.text.slice(0, 200), ch: m.ch || "all" };
+  chatLog.push(msg); if (chatLog.length > 80) chatLog.shift();
+  if (!chatOpen && msg.from !== me && G && chatSees(msg.ch)) chatUnread++;
+  renderChat();
+}
+function chatSend() {
+  const i = $("#chatIn"), text = i.value.trim().slice(0, 200), c = chatChan();
+  if (!text || !c.ch || Date.now() - chatLast < 800) return;
+  chatLast = Date.now(); i.value = "";
+  const m = { id: uid(), from: me, text, ch: c.ch };
+  chatIn(m); Net.pub(topicC(), m);
+}
+function renderChat() {
+  if (!GAME || !GAME.chat || !G) return;
+  const box = $("#chat"), c = chatChan();
+  box.style.display = ""; box.classList.toggle("open", chatOpen);
+  $("#chatBadge").textContent = chatUnread ? "(" + chatUnread + " new)" : chatOpen ? "▾" : "▴";
+  $("#chatNote").textContent = c.note || "";
+  $("#chatIn").disabled = $("#chatSend").disabled = !c.ch;
+  $("#chatIn").placeholder = c.ch ? "Message" : "Chat is closed";
+  if (!chatOpen) return;
+  const log = $("#chatLog"), stick = log.scrollHeight - log.scrollTop - log.clientHeight < 40;
+  log.innerHTML = "";
+  const rows = chatLog.filter(m => chatSees(m.ch));
+  if (!rows.length) log.appendChild(el("p", "hint", "No messages yet. Say hi."));
+  rows.forEach(m => {
+    const d = el("div", "msg" + (m.from === me ? " mine" : "") + (m.ch !== "all" ? " " + m.ch : ""));
+    d.appendChild(el("b", "", (m.ch === "ghost" ? "👻 " : m.ch === "mafia" ? "🔪 " : "") + m.from)); d.appendChild(el("span", "", m.text)); log.appendChild(d);
+  });
+  if (stick) log.scrollTop = log.scrollHeight;
+}

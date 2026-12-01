@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
@@ -60,8 +60,9 @@
   </section>
 
   <section id="s-night" class="screen center">
-    <div class="emoji-big">🌙</div>
+    <div class="moon">🌙<span class="zz z1">💤</span><span class="zz z2">💤</span></div>
     <h1 id="nightTitle"></h1>
+    <div class="sleepers" id="sleepers"></div>
     <p class="sub" id="nightSub"></p>
     <div class="row" id="nightRow"></div>
     <p class="sub" id="nightInfo" style="margin-top:14px"></p>
@@ -115,11 +116,13 @@
     <p class="sub guest-only">Waiting for the host.</p>
   </section>
 
+  <div id="scene"><div class="scene-in"><div id="sceneEmoji"></div><div id="sceneText"></div><div id="sceneSub"></div></div></div>
+  <div class="stars"></div>
   <div class="card" id="ghostBox" style="display:none;text-align:left;margin-top:16px"><div class="label">You are a ghost 👻 Here is who is who</div><div id="ghostRoles"></div></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-<script src="net.js?v=4"></script>
-<script src="room.js?v=4"></script>
-<script src="mafia.js?v=4"></script>
+<script src="net.js?v=5"></script>
+<script src="room.js?v=5"></script>
+<script src="mafia.js?v=5"></script>
 </body>
 </html>
