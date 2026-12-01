@@ -60,7 +60,7 @@ function tallyVote() {
 
 Room.init({
   id: "mafia", title: "Mafia 🔪", sub: "The phones are the narrator. Mafia kill at night, the village votes by day.",
-  allowNoPhone: false, settings: ["mafiaN", "secs", "voice"], chat: true, lateJoin: "wait",
+  allowNoPhone: false, settings: ["mafiaN", "secs", "voice"], chat: true, react: true, lateJoin: "wait",
   chatChannel() {
     if (!G.roles[me] || G.phase === "lobby" || G.phase === "over" || G.phase === "role") return { ch: "all", note: "" };
     if (G.dead.includes(me)) return { ch: "ghost", note: "Ghost chat. The living can't see this." };

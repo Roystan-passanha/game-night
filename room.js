@@ -125,6 +125,7 @@ const Room = {
       $("#chatSend").onclick = chatSend;
       $("#chatIn").addEventListener("keydown", e => { if (e.key === "Enter") chatSend(); });
     }
+    if (GAME.chat && GAME.react) rxInit();
     $("#topInfo").onclick = () => {
       if (!G) return;
       const url = location.origin + location.pathname + "?room=" + G.code;
@@ -359,6 +360,11 @@ let chatLog = [], chatSeen = {}, chatUnread = 0, chatOpen = false, chatLast = 0;
 const chatChan = () => GAME.chatChannel ? GAME.chatChannel() : { ch: "all", note: "" };
 const chatSees = ch => GAME.chatSees ? GAME.chatSees(ch) : true;
 function chatIn(m) {
+  if (m && m.id && typeof m.rx === "string") {            // a reaction: floats up the screen, not kept in the chat
+    if (chatSeen[m.id]) return; chatSeen[m.id] = 1;
+    if (G && chatSees(m.ch || "all") && !(m.ts && Date.now() + offset - m.ts > 15000)) rxFloat(m);
+    return;
+  }
   if (!m || !m.id || chatSeen[m.id] || typeof m.text !== "string") return;
   chatSeen[m.id] = 1;
   const msg = { from: cleanName(m.from) || "?", text: m.text.slice(0, 200), ch: m.ch || "all" };
@@ -375,6 +381,7 @@ function chatSend() {
 }
 function renderChat() {
   if (!GAME || !GAME.chat || !G) return;
+  if (GAME.react) $("#rxBtn").style.display = "";
   const box = $("#chat"), c = chatChan();
   box.style.display = ""; box.classList.toggle("open", chatOpen);
   $("#chatBadge").textContent = chatUnread ? "(" + chatUnread + " new)" : chatOpen ? "▾" : "▴";
@@ -402,4 +409,36 @@ function voteChips(names, done) {      // who has voted and who we are waiting f
 function toast(msg) {
   let t = $("#toast"); if (!t) { t = el("div"); t.id = "toast"; document.body.appendChild(t); }
   t.textContent = msg; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 2200);
+}
+
+/* ---------- reactions and taunts (games opt in with react: true, needs chat) ---------- */
+const RX = {
+  "Emoji": ["😂", "😱", "🤔", "👀", "😈", "🤫", "😇", "🙄", "👏", "💀", "🔪", "🤡", "🫣", "😴", "🧐", "🫡", "❤️", "🔥", "😭", "🥶"],
+  "Taunts": ["🤥 Liar liar", "🧢 That's cap", "👉😈 It's YOU", "🙋 Not me!", "🐍 Snake", "🕵️ Sus…", "🪦 RIP", "🤐 I know something", "😇 Innocent, promise", "🗳️ Vote already!", "🩺 Doc, where were you?", "🫵😂 Clown move", "⏰ Hurry up", "🍿 Here for the drama", "🧠 Big brain", "🤝 Trust me", "🔪💤 Sleep tight", "👻 Boo from the grave"],
+  "Faces": ["ಠ_ಠ", "(╯°□°)╯︵ ┻━┻", "¯\\_(ツ)_/¯", "(ง •̀_•́)ง", "(¬‿¬)", "(ಥ﹏ಥ)", "ʕ•ᴥ•ʔ", "(⌐■_■)", "٩(◕‿◕)۶", "(－‸ლ)", "(ʘ‿ʘ)", "ლ(ಠ益ಠლ)"]
+};
+let rxTab = "Emoji", rxLast = 0;
+function rxInit() {
+  document.body.insertAdjacentHTML("beforeend", '<button id="rxBtn" style="display:none" aria-label="Reactions">😀</button><div id="rxTray"><div class="row" id="rxTabs"></div><div id="rxGrid"></div></div>');
+  $("#rxBtn").onclick = () => { $("#rxTray").classList.toggle("on"); rxPaint(); };
+  Object.keys(RX).forEach(k => { const b = el("button", "opt", k); b.onclick = () => { rxTab = k; rxPaint(); }; $("#rxTabs").appendChild(b); });
+}
+function rxPaint() {
+  [...$("#rxTabs").children].forEach(b => b.classList.toggle("on", b.textContent === rxTab));
+  const g = $("#rxGrid"); g.innerHTML = ""; g.className = rxTab === "Emoji" ? "emoji" : "";
+  RX[rxTab].forEach(t => { const b = el("button", "btn-ghost", t); b.onclick = () => rxSend(t); g.appendChild(b); });
+}
+function rxSend(text) {
+  const c = chatChan();
+  if (!c.ch) return toast(c.note || "Reactions are closed right now");
+  if (Date.now() - rxLast < 700) return; rxLast = Date.now();
+  const m = { id: uid(), from: me, rx: String(text).slice(0, 40), ch: c.ch, ts: Date.now() + offset };
+  chatIn(m); Net.pub(topicC(), m);
+  if (rxTab !== "Emoji") $("#rxTray").classList.remove("on");
+}
+function rxFloat(m) {
+  const d = el("div", "rx" + ([...m.rx].length <= 2 ? " solo" : ""));
+  d.appendChild(el("span", "", m.rx)); d.appendChild(el("small", "", (m.ch === "ghost" ? "👻 " : m.ch === "mafia" ? "🔪 " : "") + (cleanName(m.from) || "?")));
+  d.style.left = (6 + Math.random() * 58) + "%";
+  document.body.appendChild(d); setTimeout(() => d.remove(), 3000);
 }

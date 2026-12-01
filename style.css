@@ -228,3 +228,19 @@ body.night .stars{opacity:.9}
 #huScore{color:#8e8e97}
 #hu.ok{background:#12492c} #hu.pass{background:#4a3410}
 .tally-ok{color:#c4f5d8} .tally-no{color:var(--muted);text-decoration:line-through}
+
+/* reactions and taunts */
+#rxBtn{position:fixed;right:14px;bottom:60px;z-index:32;width:52px;height:52px;min-height:0;padding:0;border-radius:50%;font-size:1.5rem;background:rgba(24,24,27,.92);border:1px solid rgba(255,255,255,.25);box-shadow:var(--glass-hi),0 12px 30px rgba(0,0,0,.5)}
+#rxTray{position:fixed;right:10px;left:10px;bottom:122px;z-index:32;max-width:540px;margin:0 auto;display:none;padding:12px;border-radius:16px;background:rgba(11,11,13,.96);border:1px solid var(--line);box-shadow:var(--glass-hi),0 24px 60px rgba(0,0,0,.6)}
+#rxTray.on{display:block}
+#rxTabs{margin-bottom:10px}
+#rxTabs .opt{min-height:40px;padding:8px;font-size:.9rem;min-width:0}
+#rxGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:38vh;overflow-y:auto}
+#rxGrid.emoji{grid-template-columns:repeat(5,1fr)}
+#rxGrid button{min-height:44px;padding:8px 6px;font-size:.92rem;border-radius:10px}
+#rxGrid.emoji button{font-size:1.5rem}
+.rx{position:fixed;bottom:130px;z-index:45;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:4px;animation:rxup 2.9s cubic-bezier(.2,.8,.3,1) forwards}
+.rx span{padding:8px 14px;border-radius:14px;background:rgba(24,24,27,.94);border:1px solid rgba(255,255,255,.28);font-family:"Inter Tight",Inter,sans-serif;font-weight:500;font-size:1.15rem;white-space:nowrap;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.rx.solo span{background:transparent;border:0;box-shadow:none;font-size:3.4rem;padding:0;line-height:1}
+.rx small{font-size:.72rem;color:#d6d6dc;background:rgba(0,0,0,.55);padding:2px 8px;border-radius:99px}
+@keyframes rxup{0%{transform:translateY(30px) scale(.4);opacity:0}12%{transform:translateY(0) scale(1.15);opacity:1}22%{transform:translateY(-12px) scale(1)}80%{opacity:1}100%{transform:translateY(-52vh) scale(1);opacity:0}}
