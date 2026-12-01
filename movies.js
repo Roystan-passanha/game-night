@@ -1,0 +1,43 @@
+const MOVIES = {
+  bolly: [
+    "Sholay","Dilwale Dulhania Le Jayenge","3 Idiots","Lagaan","Dangal","Kabhi Khushi Kabhie Gham","Kuch Kuch Hota Hai",
+    "Zindagi Na Milegi Dobara","Dil Chahta Hai","Gangs of Wasseypur","Andaz Apna Apna","Hera Pheri","Munna Bhai M.B.B.S.",
+    "Lage Raho Munna Bhai","Chak De! India","Rang De Basanti","Taare Zameen Par","PK","Bajrangi Bhaijaan","Queen","Barfi!",
+    "Kahaani","Andhadhun","Drishyam","Golmaal","Welcome","Bhool Bhulaiyaa","Om Shanti Om","Chennai Express","Jab We Met",
+    "Yeh Jawaani Hai Deewani","Kal Ho Naa Ho","Devdas","Mughal-E-Azam","Mother India","Deewaar","Don","Amar Akbar Anthony",
+    "Mr. India","Hum Aapke Hain Koun","Maine Pyar Kiya","Qayamat Se Qayamat Tak","Baazigar","Darr","Karan Arjun",
+    "Dil To Pagal Hai","Border","Gadar","Koi Mil Gaya","Krrish","Dhoom","Ghajini","Dabangg","Singham","Kick","War","Pathaan",
+    "Jawan","Stree","Tumbbad","Gully Boy","Raazi","Uri","Kabir Singh","Animal","Bhaag Milkha Bhaag","Mary Kom",
+    "M.S. Dhoni: The Untold Story","Padmaavat","Bajirao Mastani","Ram-Leela","Black","Swades","Lakshya","Rockstar","Tamasha",
+    "Highway","Piku","Pink","Article 15","Dear Zindagi","English Vinglish","Vicky Donor","Badhaai Ho","Bala","Dream Girl",
+    "Chupke Chupke","Jaane Bhi Do Yaaro","Anand","Namak Halaal","Satte Pe Satta","Hum Dil De Chuke Sanam","Taal","Dil Se",
+    "Rangeela","Satya","Company","Sarfarosh","Phir Hera Pheri","Dhamaal","Partner","No Entry","Housefull","Race",
+    "Ek Tha Tiger","Sultan","Kai Po Che","Wake Up Sid","Band Baaja Baaraat","Delhi Belly","Oye Lucky! Lucky Oye!",
+    "Khosla Ka Ghosla","12th Fail","Laapataa Ladies","Rocky Aur Rani Kii Prem Kahaani","Brahmastra","Shershaah","Chhichhore",
+    "Super 30","Hindi Medium","Toilet: Ek Prem Katha","Pad Man","Airlift","Rustom","Baby","Special 26","A Wednesday",
+    "Kaho Naa Pyaar Hai","Mohabbatein","Veer-Zaara","Jodhaa Akbar","Fanaa","Dostana","Cocktail","Student of the Year",
+    "2 States","Aashiqui 2","Ek Villain"
+  ],
+  holly: [
+    "Titanic","Jurassic Park","The Lion King","Avatar","Inception","The Dark Knight","The Godfather","Forrest Gump",
+    "The Matrix","Gladiator","Jaws","Home Alone","Finding Nemo","Toy Story","Frozen","Spider-Man","Iron Man","The Avengers",
+    "Black Panther","Joker","Interstellar","Top Gun","Mission: Impossible","Pirates of the Caribbean",
+    "Harry Potter and the Philosopher's Stone","The Lord of the Rings","Star Wars","E.T.","Back to the Future","Ghostbusters",
+    "Rocky","The Terminator","Die Hard","Pulp Fiction","Fight Club","The Shawshank Redemption","Kung Fu Panda","Shrek",
+    "Madagascar","Ice Age","The Hangover","The Mask","Mrs. Doubtfire","Pretty Woman","Notting Hill","La La Land",
+    "The Notebook","Twilight","The Hunger Games","Fast & Furious","John Wick","Mad Max: Fury Road","The Revenant","Cast Away",
+    "The Truman Show","The Sixth Sense","The Exorcist","The Conjuring","It","A Quiet Place","Get Out","Psycho","The Shining",
+    "Scream","King Kong","Godzilla","Planet of the Apes","Transformers","Men in Black","Independence Day","Armageddon",
+    "Gravity","The Martian","Oppenheimer","Barbie","Dune","Life of Pi","Slumdog Millionaire","The Wolf of Wall Street",
+    "Catch Me If You Can","The Social Network","The Devil Wears Prada","Mean Girls","Legally Blonde","Bridesmaids","Superbad",
+    "Dumb and Dumber","Ace Ventura","Night at the Museum","Jumanji","Mamma Mia!","The Greatest Showman","Bohemian Rhapsody",
+    "Grease","The Sound of Music","Mary Poppins","Charlie and the Chocolate Factory","Edward Scissorhands",
+    "Beauty and the Beast","Aladdin","Up","Ratatouille","WALL-E","Inside Out","Coco","Moana","The Incredibles",
+    "Monsters, Inc.","Cars","How to Train Your Dragon","Despicable Me","Minions","Kill Bill","Django Unchained",
+    "The Silence of the Lambs","Se7en","Gone Girl","Shutter Island","The Prestige","Braveheart","Troy","300","Casino Royale",
+    "Skyfall","The Bourne Identity","Speed","Taken","Rush Hour","The Karate Kid","Million Dollar Baby","Deadpool",
+    "Guardians of the Galaxy","Doctor Strange","Thor","Wonder Woman","Aquaman","Superman","Batman Begins",
+    "Raiders of the Lost Ark","Alien","Predator","Bird Box","Don't Look Up","The Pursuit of Happyness","A Beautiful Mind",
+    "Good Will Hunting","Dead Poets Society","Whiplash","12 Angry Men","Casablanca","Gone with the Wind","The Wizard of Oz"
+  ]
+};

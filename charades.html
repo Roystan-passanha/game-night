@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dumb Charades | Game Night</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="index.html">← All games</a><span id="topInfo"></span></div>
+
+  <!-- SETUP -->
+  <section id="s-setup" class="screen active">
+    <h1>Dumb Charades 🎬</h1>
+    <p class="sub">Act the movie. No talking, no lip sync, no pointing at things.</p>
+
+    <div class="card">
+      <div class="label">Players</div>
+      <div class="row">
+        <input id="nameIn" type="text" maxlength="16" placeholder="Type a name" autocomplete="off">
+        <button id="addBtn">Add</button>
+      </div>
+      <div id="chips" class="chips"></div>
+      <p class="hint" id="countHint"></p>
+    </div>
+
+    <div class="card">
+      <div class="label">Movies</div>
+      <div class="row" id="catRow">
+        <button class="opt on" data-v="bolly">Bollywood</button>
+        <button class="opt" data-v="holly">Hollywood</button>
+        <button class="opt" data-v="both">Both</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="label">Group</div>
+      <div class="row" id="modeRow">
+        <button class="opt on" data-v="small">Small group<small>Everyone for themselves</small></button>
+        <button class="opt" data-v="teams">Two teams<small>Big group, 4 or more</small></button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="label">Time limit per turn</div>
+      <div class="row" id="timeRow">
+        <button class="opt" data-v="30">30s</button>
+        <button class="opt on" data-v="60">1 min</button>
+        <button class="opt" data-v="90">1:30</button>
+        <button class="opt" data-v="120">2 min</button>
+        <button class="opt" data-v="180">3 min</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <input id="customSecs" type="number" min="10" max="600" inputmode="numeric" placeholder="Or type seconds (10 to 600)">
+      </div>
+    </div>
+
+    <p class="err" id="setupErr"></p>
+    <button class="btn-big" id="startBtn">Start game</button>
+  </section>
+
+  <!-- TEAMS -->
+  <section id="s-teams" class="screen">
+    <h1>Teams</h1>
+    <p class="sub">Shuffled at random. Reshuffle until nobody complains.</p>
+    <div class="teams" id="teamsBox"></div>
+    <div class="stack" style="margin-top:6px">
+      <button class="btn-big" id="teamsGo">Let's play</button>
+      <button class="btn-big btn-ghost" id="reshuffle">Reshuffle</button>
+    </div>
+  </section>
+
+  <!-- SPIN -->
+  <section id="s-spin" class="screen center">
+    <div id="turnTag" class="turn-tag"></div>
+    <h2 id="spinTitle">Who is acting?</h2>
+    <div class="wheel-box">
+      <div class="pointer"></div>
+      <canvas id="wheel" width="760" height="760"></canvas>
+    </div>
+    <div class="stack">
+      <button class="btn-big" id="spinBtn">Spin the wheel</button>
+      <button class="btn-big btn-ghost" id="scoresBtn">Scores / end game</button>
+    </div>
+  </section>
+
+  <!-- PASS -->
+  <section id="s-pass" class="screen center">
+    <p class="sub">The wheel picked</p>
+    <div class="big-name" id="passName"></div>
+    <p class="sub">Pass the phone. Everyone else, look away.</p>
+    <button class="btn-big" id="showMovie">Show my movie</button>
+  </section>
+
+  <!-- REVEAL -->
+  <section id="s-reveal" class="screen center">
+    <p class="sub" id="revealFor"></p>
+    <div class="card">
+      <span class="tag" id="movieTag"></span>
+      <div class="movie" id="movieName"></div>
+    </div>
+    <div class="stack">
+      <button class="btn-big btn-teal" id="startTimer">Start timer</button>
+      <button class="btn-big btn-ghost" id="swapMovie">Don't know it, give me another</button>
+    </div>
+  </section>
+
+  <!-- ACT -->
+  <section id="s-act" class="screen center">
+    <p class="sub" id="actWho"></p>
+    <div class="timer" id="timer">60</div>
+    <div class="bar"><i id="barFill"></i></div>
+    <div class="stack">
+      <button class="btn-big btn-teal" id="gotIt">Guessed it!</button>
+      <button class="btn-big btn-ghost" id="peek">Hold to peek at movie</button>
+      <button class="btn-big btn-ghost" id="pauseBtn">Pause</button>
+      <button class="btn-big btn-red" id="giveUp">Give up</button>
+    </div>
+    <p class="hint" id="peekTxt">&nbsp;</p>
+  </section>
+
+  <!-- RESULT -->
+  <section id="s-result" class="screen center">
+    <h1 id="resTitle"></h1>
+    <p class="sub">The movie was</p>
+    <div class="movie" id="resMovie"></div>
+    <div class="card" id="guesserCard" style="margin-top:16px">
+      <div class="label">Who guessed it?</div>
+      <div class="row" id="guesserRow"></div>
+    </div>
+    <div class="card" style="margin-top:16px;text-align:left"><div id="resScores"></div></div>
+    <button class="btn-big" id="nextTurn">Next turn</button>
+  </section>
+
+  <!-- END -->
+  <section id="s-end" class="screen center">
+    <h1 id="endTitle">Scores</h1>
+    <p class="sub" id="endSub"></p>
+    <div class="card" style="text-align:left"><div id="endScores"></div></div>
+    <div class="stack">
+      <button class="btn-big" id="backToGame">Back to game</button>
+      <button class="btn-big btn-pink" id="finish">End game and crown the winner</button>
+      <button class="btn-big btn-ghost" id="again">Play again, same players</button>
+      <button class="btn-big btn-ghost" id="newSetup">Change players or settings</button>
+    </div>
+  </section>
+</div>
+
+<script src="movies.js"></script>
+<script src="charades.js"></script>
+</body>
+</html>
