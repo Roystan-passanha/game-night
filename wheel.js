@@ -17,7 +17,7 @@ const Wheel = (() => {
       ctx.fillStyle = col; ctx.fill(); ctx.strokeStyle = "rgba(5,6,15,.85)"; ctx.lineWidth = S * 0.008; ctx.stroke();
       ctx.save(); ctx.rotate(a0 + arc / 2);
       ctx.fillStyle = LIGHT(col) ? "#0b0b0d" : "#f4f4f5"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
-      ctx.font = "600 " + Math.round(S * (n > 12 ? 0.036 : n > 8 ? 0.044 : 0.056)) + "px "Inter Tight", Inter, system-ui, sans-serif";
+      ctx.font = "600 " + Math.round(S * (n > 12 ? 0.036 : n > 8 ? 0.044 : 0.056)) + 'px "Inter Tight", Inter, system-ui, sans-serif';
       let name = names[i] || ""; if (name.length > 13) name = name.slice(0, 12) + "…";
       ctx.fillText(name, rad - S * 0.05, 0); ctx.restore();
     }
