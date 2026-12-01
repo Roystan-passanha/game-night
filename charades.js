@@ -1,5 +1,5 @@
 /* Dumb Charades. Plugs into room.js. */
-const TEAM_META = [{ name: "Team Red", cls: "red", color: "#ff8a9a" }, { name: "Team Blue", cls: "blue", color: "#7de3ff" }];
+const TEAM_META = [{ name: "Team Red", cls: "red", color: "#ff6b6b" }, { name: "Team Blue", cls: "blue", color: "#6bb8ff" }];
 let showHere = false;
 
 function makeTeams() {

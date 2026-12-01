@@ -3,26 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#05060f">
+<meta name="theme-color" content="#08080a">
 <title>Game Night</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=7">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
-<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
 <div class="wrap">
   <div class="nav"><b>Game Night</b><span>4 games live</span></div>
 
   <div class="hero">
-    <div class="gem"></div>
     <div class="badge"><i></i>Everyone plays on their own phone</div>
-    <h1>Game <em>Night</em></h1>
+    <h1>Game night,<br><span>on every phone.</span></h1>
     <p>Create a room, share the code, and the whole group is in. No app, no sign-up.</p>
     <div class="joinbar">
       <input id="hubCode" type="text" maxlength="5" placeholder="Got a room code?" autocomplete="off" aria-label="Room code">
-      <button id="hubJoin">Join</button>
+      <button id="hubJoin">Join room</button>
     </div>
     <p class="err" id="hubErr" style="margin-bottom:0"></p>
   </div>
@@ -30,41 +28,41 @@
   <div class="label section-label">Pick a game to host</div>
   <div class="games">
     <a class="card game" href="charades.html">
-      <div class="tile t1">🎬</div>
+      <div class="tile">🎬</div>
       <div><h3>Dumb Charades</h3><p>Bollywood or Hollywood. The wheel picks who acts. Beat the timer.</p></div>
       <span class="go">→</span>
     </a>
     <a class="card game" href="mafia.html">
-      <div class="tile t5">🔪</div>
+      <div class="tile">🔪</div>
       <div><h3>Mafia</h3><p>The phones are the narrator. Mafia kill at night, the village votes by day.</p></div>
       <span class="go">→</span>
     </a>
     <a class="card game" href="imposter.html">
-      <div class="tile t2">🕵️</div>
+      <div class="tile">🕵️</div>
       <div><h3>Imposter</h3><p>Everyone gets the same secret word except one. Vote out the bluffer.</p></div>
       <span class="go">→</span>
     </a>
     <a class="card game" href="truth.html">
-      <div class="tile t3">🎯</div>
+      <div class="tile">🎯</div>
       <div><h3>Truth or Dare</h3><p>Spin the wheel, pick truth or dare, do it for a point.</p></div>
       <span class="go">→</span>
     </a>
     <div class="card game soon">
-      <div class="tile t4">🤳</div>
+      <div class="tile">🤳</div>
       <div><h3>Heads Up</h3><p>Phone on your forehead while your team shouts clues.</p></div>
       <span class="go">SOON</span>
     </div>
     <div class="card game soon">
-      <div class="tile t6">🎤</div>
+      <div class="tile">🎤</div>
       <div><h3>Antakshari</h3><p>The wheel picks a letter. Sing before time runs out.</p></div>
       <span class="go">SOON</span>
     </div>
   </div>
   <p class="foot">Built by Roystan Passanha</p>
 </div>
+<script src="facets.js?v=8"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-<script src="net.js?v=7"></script>
-<script src="gem.js?v=7"></script>
+<script src="net.js?v=8"></script>
 <script>
 const PAGES = { charades: "charades.html", mafia: "mafia.html", imposter: "imposter.html", truth: "truth.html" };
 const codeIn = document.getElementById("hubCode"), err = document.getElementById("hubErr");
@@ -82,7 +80,6 @@ document.getElementById("hubJoin").onclick = hubJoin;
 codeIn.addEventListener("keydown", e => { if (e.key === "Enter") hubJoin(); });
 if (window.gsap) {
   gsap.from(".nav", { y: -20, opacity: 0, duration: 0.6, ease: "power3.out" });
-  gsap.from(".gem", { scale: 0.6, opacity: 0, duration: 1.4, ease: "power3.out" });
   gsap.from(".badge, .hero h1, .hero p, .joinbar", { y: 26, opacity: 0, filter: "blur(10px)", duration: 0.8, ease: "power3.out", stagger: 0.09, delay: 0.15, clearProps: "all" });
   gsap.from(".section-label, .game", { y: 30, opacity: 0, duration: 0.6, ease: "power3.out", stagger: 0.06, delay: 0.55, clearProps: "transform,opacity" });
 }

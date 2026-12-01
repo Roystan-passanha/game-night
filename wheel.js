@@ -1,7 +1,8 @@
 /* Spin wheel. Renders in 3D with Three.js when the phone supports it, and falls back to a flat canvas. */
 const Wheel = (() => {
   const THREE_URL = "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-  const COLORS = ["#7de3ff", "#a78bfa", "#ff8ad8", "#6ef3c5", "#ffd27d", "#8aa4ff", "#ff9a8a", "#c4f37d"];
+  const COLORS = ["#f4f4f5", "#3a3a40", "#c9c9cf", "#1f1f23", "#9a9aa3", "#2c2c31", "#e2e2e6", "#55555d"];
+  const LIGHT = c => parseInt(c.slice(1, 3), 16) > 140;
   const TWO = Math.PI * 2;
   let names = [], rot = 0, box = null, flat = null, fctx = null, T = null, R = null, lastW = 0, sig = "";
 
@@ -12,16 +13,16 @@ const Wheel = (() => {
     for (let i = 0; i < n; i++) {
       const a0 = r + i * arc;
       ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, rad, a0, a0 + arc); ctx.closePath();
-      ctx.fillStyle = (n > 1 && i === n - 1 && i % COLORS.length === 0) ? COLORS[3] : COLORS[i % COLORS.length];
-      ctx.fill(); ctx.strokeStyle = "rgba(5,6,15,.85)"; ctx.lineWidth = S * 0.008; ctx.stroke();
+      const col = (n > 1 && i === n - 1 && i % COLORS.length === 0) ? COLORS[3] : COLORS[i % COLORS.length];
+      ctx.fillStyle = col; ctx.fill(); ctx.strokeStyle = "rgba(5,6,15,.85)"; ctx.lineWidth = S * 0.008; ctx.stroke();
       ctx.save(); ctx.rotate(a0 + arc / 2);
-      ctx.fillStyle = "#0a0d1f"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
-      ctx.font = "700 " + Math.round(S * (n > 12 ? 0.036 : n > 8 ? 0.044 : 0.056)) + "px Outfit, system-ui, sans-serif";
+      ctx.fillStyle = LIGHT(col) ? "#0b0b0d" : "#f4f4f5"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      ctx.font = "600 " + Math.round(S * (n > 12 ? 0.036 : n > 8 ? 0.044 : 0.056)) + "px "Inter Tight", Inter, system-ui, sans-serif";
       let name = names[i] || ""; if (name.length > 13) name = name.slice(0, 12) + "…";
       ctx.fillText(name, rad - S * 0.05, 0); ctx.restore();
     }
     ctx.beginPath(); ctx.arc(0, 0, rad, 0, TWO); ctx.lineWidth = S * 0.02; ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.stroke();
-    ctx.beginPath(); ctx.arc(0, 0, S * 0.07, 0, TWO); ctx.fillStyle = "#0a0d1f"; ctx.fill();
+    ctx.beginPath(); ctx.arc(0, 0, S * 0.07, 0, TWO); ctx.fillStyle = "#0b0b0d"; ctx.fill();
     ctx.lineWidth = S * 0.012; ctx.strokeStyle = "#fff"; ctx.stroke();
     ctx.restore();
   }
@@ -33,13 +34,13 @@ const Wheel = (() => {
     const camera = new T.PerspectiveCamera(32, 1, 0.1, 50); camera.position.set(0, 0, 9.8);
     scene.add(new T.AmbientLight(0xffffff, 1.5));
     const sun = new T.DirectionalLight(0xffffff, 1.9); sun.position.set(2.5, 4, 6); scene.add(sun);
-    const glow = new T.PointLight(0xa78bfa, 40, 20); glow.position.set(-4, -3, 3); scene.add(glow);
-    const glow2 = new T.PointLight(0x7de3ff, 30, 20); glow2.position.set(4, 3, 3); scene.add(glow2);
+    const glow = new T.PointLight(0xffffff, 26, 20); glow.position.set(-4, -3, 3); scene.add(glow);
+    const glow2 = new T.PointLight(0xffffff, 18, 20); glow2.position.set(4, 3, 3); scene.add(glow2);
 
     const tilt = new T.Group(); tilt.rotation.x = -0.55; tilt.position.y = -0.2; scene.add(tilt);
     const spinner = new T.Group(); tilt.add(spinner);
-    const gold = new T.MeshStandardMaterial({ color: 0xe6ebff, metalness: 0.92, roughness: 0.16 });
-    const dark = new T.MeshStandardMaterial({ color: 0x141a3c, metalness: 0.6, roughness: 0.3 });
+    const gold = new T.MeshStandardMaterial({ color: 0xf0f0f2, metalness: 0.95, roughness: 0.14 });
+    const dark = new T.MeshStandardMaterial({ color: 0x141416, metalness: 0.7, roughness: 0.28 });
 
     const body = new T.Mesh(new T.CylinderGeometry(2.2, 2.05, 0.45, 72), dark); body.rotation.x = Math.PI / 2; spinner.add(body);
     const rim = new T.Mesh(new T.TorusGeometry(2.2, 0.1, 18, 96), gold); rim.position.z = 0.22; spinner.add(rim);
@@ -50,7 +51,7 @@ const Wheel = (() => {
     const hub = new T.Mesh(new T.CylinderGeometry(0.3, 0.36, 0.32, 32), gold); hub.rotation.x = Math.PI / 2; hub.position.z = 0.36; spinner.add(hub);
     const pegs = new T.Group(); spinner.add(pegs);
 
-    const pointer = new T.Mesh(new T.ConeGeometry(0.24, 0.62, 4), new T.MeshStandardMaterial({ color: 0xffffff, emissive: 0x7de3ff, emissiveIntensity: 0.7, metalness: 0.2, roughness: 0.3 }));
+    const pointer = new T.Mesh(new T.ConeGeometry(0.24, 0.62, 4), new T.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.6, metalness: 0.2, roughness: 0.3 }));
     pointer.rotation.z = Math.PI; pointer.position.set(0, 2.42, 0.5); tilt.add(pointer);
 
     renderer.domElement.className = "wheel3d";

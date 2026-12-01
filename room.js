@@ -334,7 +334,7 @@ function party(key, on) {
   const c = $("#confetti"); if (!c || !c.getContext) return;
   const x = c.getContext("2d"); if (!x || !window.requestAnimationFrame) return;
   c.width = innerWidth; c.height = innerHeight; c.style.display = "block";
-  const cols = ["#7de3ff", "#a78bfa", "#ff8ad8", "#6ef3c5", "#ffd27d", "#fff"];
+  const cols = ["#ffffff", "#c9c9cf", "#8f8f99", "#e8e8ec", "#55555d", "#fff"];
   const bits = Array.from({ length: 110 }, () => ({ x: Math.random() * c.width, y: -20 - Math.random() * c.height * 0.5, vx: (Math.random() - 0.5) * 5, vy: 2 + Math.random() * 5, s: 5 + Math.random() * 7, r: Math.random() * 6, c: pick(cols) }));
   const t0 = performance.now();
   (function f(now) {
