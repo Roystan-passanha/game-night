@@ -10,7 +10,9 @@ Live: https://roystan-passanha.github.io/game-night/
 - **Imposter**: everyone gets the same secret word except the imposter, who only sees the category. One clue each, then vote.
 - **Truth or Dare**: the wheel picks a player, they choose truth or dare, a point for doing it.
 - **Mafia**: the phones are the narrator. Roles are dealt privately, everyone taps at night, the village votes by day.
-- Heads Up, Taboo, Antakshari (planned)
+- **Sketch & Guess**: one player draws on their phone, strokes stream live, everyone else types guesses.
+- **Forehead**: phone on your forehead, the group gives clues, tilt down for correct and up to pass.
+- Antakshari (planned)
 
 ## How it works
 

@@ -35,7 +35,8 @@ function show(id) {
 const topicS = () => "gamenight-" + room + "-state";
 const topicA = () => "gamenight-" + room + "-act";
 const topicC = () => "gamenight-" + room + "-chat";
-const withChat = t => GAME.chat ? t + "," + topicC() : t;
+const topicD = () => "gamenight-" + room + "-draw";
+const withChat = t => t + (GAME.chat ? "," + topicC() : "") + (GAME.draw ? "," + topicD() : "");
 
 const HOME_HTML = `
 <section id="s-home" class="screen active">
@@ -183,7 +184,7 @@ function readMe() {
 function setUrl() { try { history.replaceState(null, "", location.pathname + "?room=" + room); } catch (e) {} }
 function becomeHost() {
   isHost = true; document.body.classList.add("host"); setUrl();
-  es = Net.sub(withChat(topicA()), (a, t) => { if (t === topicC()) return chatIn(a); if (!a || !a.id || H.seen[a.id]) return; H.seen[a.id] = 1; apply(a); });
+  es = Net.sub(withChat(topicA()), (a, t) => { if (t === topicC()) return chatIn(a); if (t === topicD()) return GAME.onDraw(a); if (!a || !a.id || H.seen[a.id]) return; H.seen[a.id] = 1; apply(a); });
   wake();
 }
 function join(code) {
@@ -195,6 +196,7 @@ function join(code) {
   let first = true;
   es = Net.sub(withChat(topicS()), (s, t) => {
     if (t === topicC()) return chatIn(s);
+    if (t === topicD()) return GAME.onDraw(s);
     if (!s || s.code !== room) return;
     if (s.game !== GAME.id) { $("#waitMsg").textContent = "Room " + room + " is playing a different game"; $("#waitSub").textContent = "Ask the host for the invite link."; return; }
     if (G && s.seq <= G.seq && s.host === G.host) return;

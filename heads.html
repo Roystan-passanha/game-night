@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08080a">
+<title>Forehead | Game Night</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=11">
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="index.html">← Games</a><span id="topInfo"></span></div>
+
+  <div id="gameSettings">
+    <div class="card"><div class="label">Category</div><div class="row optrow" data-k="cat"><button class="opt" data-v="mixed">Mixed</button><button class="opt" data-v="movies">Movies</button><button class="opt" data-v="food">Food</button><button class="opt" data-v="animals">Animals</button><button class="opt" data-v="jobs">Jobs</button><button class="opt" data-v="places">Places</button><button class="opt" data-v="things">Things</button><button class="opt" data-v="sports">Sports</button></div></div>
+    <div class="card"><div class="label">Time per turn</div><div class="row optrow" data-k="secs" data-num="1"><button class="opt" data-v="45">45s</button><button class="opt" data-v="60">1 min</button><button class="opt" data-v="90">1:30</button></div></div>
+    <div class="card"><div class="label">Rounds (everyone goes once per round)</div><div class="row optrow" data-k="rounds" data-num="1"><button class="opt" data-v="1">1</button><button class="opt" data-v="2">2</button><button class="opt" data-v="3">3</button></div></div>
+  </div>
+
+  <section id="s-ready" class="screen center">
+    <div class="turn-tag" id="readyTag" style="background:#f4f4f5"></div>
+    <div id="readyMine">
+      <div class="emoji-big">🤳</div>
+      <h1>You're up</h1>
+      <p class="sub">Hold the phone on your forehead, screen facing the group. They give clues, you guess.<br>Tilt the screen down for correct, up to pass. Or tap the big buttons.</p>
+      <button class="btn-big" id="goBtn">I'm ready</button>
+    </div>
+    <div id="readyOthers">
+      <div class="emoji-big">🤳</div>
+      <div class="big-name pop" id="readyName"></div>
+      <p class="sub">is up. Give clues without saying the word.</p>
+      <button class="btn-big btn-ghost host-only" id="goFor">Start their turn</button>
+    </div>
+  </section>
+
+  <section id="s-play" class="screen center">
+    <p class="sub" id="playWho"></p>
+    <div class="timer-pill big" id="timer">60</div>
+    <div class="card movie-card pop"><span class="tag" id="playCat"></span><div class="movie" id="playWord"></div></div>
+    <p class="sub" id="playCount"></p>
+    <button class="btn-big btn-ghost host-only" id="stopTurn">End turn now</button>
+  </section>
+
+  <section id="s-tally" class="screen center">
+    <h1 id="tallyTitle" class="pop"></h1>
+    <p class="sub" id="tallySub"></p>
+    <div class="card" style="text-align:left"><div id="tallyList"></div></div>
+    <button class="btn-big" id="nextUp">Next player</button>
+  </section>
+
+  <div id="hu">
+    <button id="huPass">Pass ↑</button>
+    <div class="hu-mid"><div id="huTime"></div><div id="huWord"></div><div id="huScore"></div></div>
+    <button id="huHit">Correct ↓</button>
+  </div>
+</div>
+<script src="facets.js?v=11"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="movies.js?v=11"></script>
+<script src="words.js?v=11"></script>
+<script src="net.js?v=11"></script>
+<script src="room.js?v=11"></script>
+<script src="heads.js?v=11"></script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08080a">
+<title>Sketch &amp; Guess | Game Night</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=11">
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="index.html">← Games</a><span id="topInfo"></span></div>
+
+  <div id="gameSettings">
+    <div class="card"><div class="label">Drawing time</div><div class="row optrow" data-k="secs" data-num="1"><button class="opt" data-v="60">1 min</button><button class="opt" data-v="80">1:20</button><button class="opt" data-v="120">2 min</button></div></div>
+    <div class="card"><div class="label">Rounds (everyone draws once per round)</div><div class="row optrow" data-k="rounds" data-num="1"><button class="opt" data-v="1">1</button><button class="opt" data-v="2">2</button><button class="opt" data-v="3">3</button></div></div>
+  </div>
+
+  <section id="s-pick" class="screen center">
+    <div class="turn-tag" id="pickTag" style="background:#f4f4f5"></div>
+    <div id="pickMine">
+      <h1>Pick a word to draw</h1>
+      <p class="sub">Nobody else can see these.</p>
+      <div class="stack" id="pickRow"></div>
+    </div>
+    <div id="pickOthers">
+      <div class="emoji-big">✏️</div>
+      <div class="big-name pop" id="pickName"></div>
+      <p class="sub">is choosing a word. Get ready to guess.</p>
+    </div>
+  </section>
+
+  <section id="s-draw" class="screen">
+    <div class="drawhead">
+      <div><div class="label" id="drawLabel" style="margin:0"></div><div class="mask" id="drawWord"></div></div>
+      <div class="timer-pill" id="timer">80</div>
+    </div>
+    <div class="tbar"><i id="tbar"></i></div>
+    <div class="paper"><canvas id="pad" width="1000" height="1000"></canvas></div>
+    <div id="tools" class="tools">
+      <div class="inks" id="inks"></div>
+      <div class="row" style="margin-top:8px">
+        <button class="opt sz" data-w="8">Thin</button><button class="opt sz" data-w="18">Medium</button><button class="opt sz" data-w="38">Thick</button>
+        <button class="opt" id="eraser">Eraser</button><button class="btn-red" id="wipe">Clear</button>
+      </div>
+    </div>
+    <div id="guessBox" class="row" style="margin-top:12px">
+      <input id="guessIn" type="text" maxlength="40" placeholder="Type your guess" autocomplete="off" autocapitalize="off">
+      <button id="guessBtn">Guess</button>
+    </div>
+    <p class="sub center" id="drawNote" style="margin:12px 0 0"></p>
+    <div class="feed" id="feed"></div>
+    <div id="revealBox" class="center" style="display:none">
+      <div class="order" id="gains" style="margin-top:12px"></div>
+      <button class="btn-big" id="nextTurn">Next drawer</button>
+    </div>
+    <button class="btn-big btn-ghost host-only" id="skipTurn" style="margin-top:12px">Skip this turn</button>
+  </section>
+</div>
+<script src="facets.js?v=11"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="words.js?v=11"></script>
+<script src="net.js?v=11"></script>
+<script src="room.js?v=11"></script>
+<script src="sketch.js?v=11"></script>
+</body>
+</html>

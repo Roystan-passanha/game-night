@@ -11,16 +11,19 @@ const Net = {
       .then(r => { this.ok = r.ok; return r.ok; })
       .catch(() => { this.ok = false; return false; });
   },
+  clear(topic) { return fetch(this.at(topic).url, { method: "DELETE" }).catch(() => {}); },
   /* topics may be several joined with commas; onMsg gets (message, topic); onOpen fires when the first stream (re)connects */
   sub(topics, onMsg, onOpen) {
     return topics.split(",").map((topic, i) => {
       const t = this.at(topic);
-      const es = new EventSource(t.url + (t.kind === "state" ? "" : "?orderBy=%22%24key%22&limitToLast=1"));
+      const whole = t.kind === "state" || t.kind === "draw";   // draw streams replay the whole picture to late joiners
+      const es = new EventSource(t.url + (whole ? "" : "?orderBy=%22%24key%22&limitToLast=1"));
       if (i === 0) es.onopen = () => { if (onOpen) onOpen(); };
       const dec = m => onMsg(JSON.parse(m.j), topic);
       const on = e => {
         try {
-          const d = JSON.parse(e.data); if (!d || d.data == null) return;
+          const d = JSON.parse(e.data); if (!d) return;
+          if (d.data == null) { if (t.kind === "draw" && d.path === "/") onMsg({ k: "reset" }, topic); return; }
           if (t.kind === "state") { if (d.path === "/") dec(d.data); }
           else if (d.path === "/") Object.values(d.data).forEach(dec);
           else if (d.path.split("/").length === 2) dec(d.data);

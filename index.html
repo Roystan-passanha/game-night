@@ -8,11 +8,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 <div class="wrap">
-  <div class="nav"><b>Game Night</b><span>4 games live</span></div>
+  <div class="nav"><b>Game Night</b><span>6 games live</span></div>
 
   <div class="hero">
     <div class="badge"><i></i>Everyone plays on their own phone</div>
@@ -47,11 +47,16 @@
       <div><h3>Truth or Dare</h3><p>Spin the wheel, pick truth or dare, do it for a point.</p></div>
       <span class="go">→</span>
     </a>
-    <div class="card game soon">
+    <a class="card game" href="sketch.html">
+      <div class="tile">✏️</div>
+      <div><h3>Sketch &amp; Guess</h3><p>One player draws on their phone, everyone else types guesses live.</p></div>
+      <span class="go">→</span>
+    </a>
+    <a class="card game" href="heads.html">
       <div class="tile">🤳</div>
-      <div><h3>Heads Up</h3><p>Phone on your forehead while your team shouts clues.</p></div>
-      <span class="go">SOON</span>
-    </div>
+      <div><h3>Forehead</h3><p>Phone on your forehead. The group gives clues, you tilt to score.</p></div>
+      <span class="go">→</span>
+    </a>
     <div class="card game soon">
       <div class="tile">🎤</div>
       <div><h3>Antakshari</h3><p>The wheel picks a letter. Sing before time runs out.</p></div>
@@ -60,11 +65,11 @@
   </div>
   <p class="foot">Built by Roystan Passanha</p>
 </div>
-<script src="facets.js?v=10"></script>
+<script src="facets.js?v=11"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-<script src="net.js?v=10"></script>
+<script src="net.js?v=11"></script>
 <script>
-const PAGES = { charades: "charades.html", mafia: "mafia.html", imposter: "imposter.html", truth: "truth.html" };
+const PAGES = { charades: "charades.html", mafia: "mafia.html", imposter: "imposter.html", truth: "truth.html", sketch: "sketch.html", heads: "heads.html" };
 const codeIn = document.getElementById("hubCode"), err = document.getElementById("hubErr");
 function hubJoin() {
   const code = codeIn.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
