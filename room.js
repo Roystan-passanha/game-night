@@ -159,7 +159,7 @@ const Room = {
     $("#startBtn").onclick = () => { if (!GAME.canStart()) send({ a: "begin" }); };
     twoTap($("#finish"), "Tap again to end the game for everyone", () => send({ a: "finish" }));
     MAIN_BTNS.forEach(id => { const b = document.getElementById(id); if (b) b.classList.add("main-btn"); });
-    document.body.insertAdjacentHTML("beforeend", '<div class="dockfade"></div>');
+    wrap.insertAdjacentHTML("beforeend", '<div class="dockfade"></div>');     // inside .wrap so the main button stays above it
     $("#homeSteps").textContent = room ? "Step 1 of 2 · Your name" : "Step 1 of 3 · Your name";
     $("#again").onclick = () => send({ a: "again" });
     $("#shareBtn").onclick = () => {

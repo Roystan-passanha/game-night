@@ -1,13 +1,38 @@
 /* Trivia. Pick a category, answer on your own phone. Play solo, everyone for themselves, or as two teams. */
 const TTEAMS = [{ name: "Team Red", cls: "red", color: "#ff6b6b" }, { name: "Team Blue", cls: "blue", color: "#6bb8ff" }];
 let myPick = null, myPickQ = 0;
+const flagOf = code => String.fromCodePoint(...[...code].map(ch => 0x1F1E6 + ch.charCodeAt(0) - 65));
+function flagQs() {
+  return FLAGS.map(([name, code]) => ({ q: ["Which country's flag is this?", name].concat(shuffle(FLAGS.filter(f => f[1] !== code)).slice(0, 3).map(f => f[0])), c: "Flags", f: flagOf(code), k: "flag:" + code }));
+}
+function mathQs() {            // made fresh every game, so they never run out
+  const out = [], seen = {};
+  while (out.length < 40) {
+    const op = pick(["+", "−", "×", "÷"]); let a, b, ans;
+    if (op === "+") { a = 12 + Math.floor(Math.random() * 88); b = 12 + Math.floor(Math.random() * 88); ans = a + b; }
+    else if (op === "−") { a = 30 + Math.floor(Math.random() * 70); b = 5 + Math.floor(Math.random() * 25); ans = a - b; }
+    else if (op === "×") { a = 3 + Math.floor(Math.random() * 10); b = 3 + Math.floor(Math.random() * 10); ans = a * b; }
+    else { b = 2 + Math.floor(Math.random() * 11); ans = 2 + Math.floor(Math.random() * 11); a = b * ans; }
+    const text = "What is " + a + " " + op + " " + b + "?"; if (seen[text]) continue; seen[text] = 1;
+    const wrong = []; while (wrong.length < 3) { const w = ans + pick([-10, -3, -2, -1, 1, 2, 3, 10]); if (w > 0 && w !== ans && !wrong.includes(w)) wrong.push(w); }
+    out.push({ q: [text, String(ans)].concat(wrong.map(String)), c: "Quick maths", k: "m:" + text + Math.random() });
+  }
+  return out;
+}
+function poolFor(cat) {
+  let all = [];
+  Object.keys(TRIVIA).forEach(k => { if (cat === "mixed" || cat === k) TRIVIA[k].q.forEach(q => all.push({ q, c: TRIVIA[k].label, k: q[0] })); });
+  if (cat === "mixed" || cat === "flags") all = all.concat(flagQs());
+  if (cat === "maths") all = all.concat(mathQs()); else if (cat === "mixed") all = all.concat(mathQs().slice(0, 12));
+  return all;
+}
 const teamOf = p => G.teams.findIndex(t => t.members.includes(p));
 
 function nextQ() {
   if (G.qn >= G.count || !H.deck.length) { G.phase = "end"; return; }
   const item = H.deck.shift(), opts = shuffle(item.q.slice(1));
   H.key = opts.indexOf(item.q[1]); H.ans = {}; H.first = null;
-  G.q = { t: item.q[0], o: opts, c: item.c }; G.qn++; G.answered = []; G.ans = null; G.picks = null; G.gain = null;
+  G.q = { t: item.q[0], o: opts, c: item.c, f: item.f || "" }; G.qn++; G.answered = []; G.ans = null; G.picks = null; G.gain = null;
   G.paused = false; G.endAt = Date.now() + G.secs * 1000; G.phase = "q";
 }
 function reveal() {
@@ -27,9 +52,12 @@ Room.init({
   defaults: { cat: "mixed", mode: "solo", count: 8, secs: 15, teams: [], qn: 0, q: null, answered: [], ans: null, picks: null, gain: null, endAt: 0, paused: false, remaining: 0 },
   canStart() { return G.mode === "teams" ? need(2, "or switch to Solo") : null; },
   begin() {
-    const keys = G.cat === "mixed" ? Object.keys(TRIVIA) : [G.cat];
-    let all = []; keys.forEach(k => TRIVIA[k].q.forEach(q => all.push({ q, c: TRIVIA[k].label })));
-    H.deck = shuffle(all); G.qn = 0; G.teams = [];
+    const all = poolFor(G.cat);
+    let used = store.get("gn_tq", []), fresh = all.filter(x => !used.includes(x.k));        // questions this phone has already hosted
+    if (fresh.length < G.count) { used = used.filter(k => !all.some(x => x.k === k)); fresh = all; }
+    H.deck = shuffle(fresh).slice(0, G.count);
+    store.set("gn_tq", used.concat(H.deck.map(x => x.k).filter(k => k.indexOf("m:") !== 0)).slice(-600));
+    G.qn = 0; G.teams = [];
     if (G.mode === "teams") { G.teams = TTEAMS.map(t => ({ ...t, members: [], score: 0 })); shuffle(G.players).forEach((p, i) => G.teams[i % 2].members.push(p)); }
     nextQ();
   },
@@ -64,7 +92,7 @@ Room.init({
     const tm = G.mode === "teams" ? G.teams[teamOf(me)] : null, tag = $("#qTag");
     tag.textContent = "Question " + G.qn + " of " + G.count + " · " + G.q.c + (tm ? " · " + tm.name : "");
     tag.style.background = tm ? tm.color : "#f4f4f5";
-    $("#qText").textContent = G.q.t;
+    $("#qText").textContent = G.q.t; $("#qFlag").textContent = G.q.f || ""; $("#qFlag").style.display = G.q.f ? "" : "none";
     const box = $("#qOpts"); box.innerHTML = "";
     G.q.o.forEach((o, i) => {
       const b = el("button", "opt ansbtn" + (mine === i ? " on" : "") + (rev && i === G.ans ? " right" : "") + (rev && mine === i && i !== G.ans ? " wrong" : ""));

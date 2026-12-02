@@ -12,7 +12,15 @@ const TRIVIA = {
     ["How many strings does a standard guitar have?", "6", "4", "5", "7"],
     ["How many hours are there in two days?", "48", "24", "36", "42"],
     ["What is the hardest natural substance?", "Diamond", "Gold", "Iron", "Granite"],
-    ["How many sides does a hexagon have?", "6", "5", "7", "8"]
+    ["How many sides does a hexagon have?", "6", "5", "7", "8"],
+    ["How many colours are in a rainbow?", "7", "5", "6", "8"],
+    ["Which instrument has 88 keys?", "Piano", "Guitar", "Violin", "Flute"],
+    ["How many letters are in the English alphabet?", "26", "24", "25", "28"],
+    ["What do bees make?", "Honey", "Milk", "Silk", "Wax paper"],
+    ["Which month has the fewest days?", "February", "April", "June", "November"],
+    ["How many zeros are in one million?", "6", "5", "7", "9"],
+    ["Which metal is liquid at room temperature?", "Mercury", "Iron", "Gold", "Aluminium"],
+    ["What is the Roman numeral for 10?", "X", "V", "L", "C"]
   ] },
   bollywood: { label: "Bollywood", q: [
     ["Who directed Sholay?", "Ramesh Sippy", "Yash Chopra", "Subhash Ghai", "Manmohan Desai"],
@@ -26,7 +34,16 @@ const TRIVIA = {
     ["Who directed Dangal?", "Nitesh Tiwari", "Rajkumar Hirani", "Kabir Khan", "Zoya Akhtar"],
     ["In Dilwale Dulhania Le Jayenge, what are the lead characters called?", "Raj and Simran", "Rahul and Anjali", "Prem and Nisha", "Aman and Naina"],
     ["Which film has the villain Gabbar Singh?", "Sholay", "Deewaar", "Don", "Mother India"],
-    ["Who composed the music for Slumdog Millionaire?", "A. R. Rahman", "Pritam", "Shankar-Ehsaan-Loy", "Vishal-Shekhar"]
+    ["Who composed the music for Slumdog Millionaire?", "A. R. Rahman", "Pritam", "Shankar-Ehsaan-Loy", "Vishal-Shekhar"],
+    ["Which film made the line 'All is well' famous?", "3 Idiots", "PK", "Dangal", "Taare Zameen Par"],
+    ["Who played the title role in Bajrangi Bhaijaan?", "Salman Khan", "Aamir Khan", "Akshay Kumar", "Ajay Devgn"],
+    ["Which film tells the story of the Phogat sisters?", "Dangal", "Sultan", "Mary Kom", "Chak De! India"],
+    ["Who directed Zindagi Na Milegi Dobara?", "Zoya Akhtar", "Farhan Akhtar", "Karan Johar", "Imtiaz Ali"],
+    ["In Kuch Kuch Hota Hai, who played Anjali?", "Kajol", "Rani Mukerji", "Karisma Kapoor", "Juhi Chawla"],
+    ["Who played hockey coach Kabir Khan in Chak De! India?", "Shah Rukh Khan", "Aamir Khan", "Akshay Kumar", "Hrithik Roshan"],
+    ["Who played Rani in the film Queen?", "Kangana Ranaut", "Alia Bhatt", "Vidya Balan", "Anushka Sharma"],
+    ["Which film is set in the village of Champaner?", "Lagaan", "Swades", "Sholay", "Peepli Live"],
+    ["Who played the lead in Barfi!?", "Ranbir Kapoor", "Ranveer Singh", "Shahid Kapoor", "Varun Dhawan"]
   ] },
   hollywood: { label: "Hollywood", q: [
     ["Who directed Titanic (1997)?", "James Cameron", "Steven Spielberg", "Christopher Nolan", "Ridley Scott"],
@@ -40,7 +57,15 @@ const TRIVIA = {
     ["\"May the Force be with you\" comes from which series?", "Star Wars", "Star Trek", "The Matrix", "Avatar"],
     ["In Toy Story, what is the cowboy's name?", "Woody", "Buzz", "Andy", "Rex"],
     ["Who played Jack in Titanic?", "Leonardo DiCaprio", "Brad Pitt", "Tom Cruise", "Matt Damon"],
-    ["Which James Cameron film is set on the moon Pandora?", "Avatar", "Aliens", "The Abyss", "Interstellar"]
+    ["Which James Cameron film is set on the moon Pandora?", "Avatar", "Aliens", "The Abyss", "Interstellar"],
+    ["Which film series has a ship called the Black Pearl?", "Pirates of the Caribbean", "Titanic", "Master and Commander", "Moana"],
+    ["Who directed Jurassic Park?", "Steven Spielberg", "James Cameron", "George Lucas", "Peter Jackson"],
+    ["In Frozen, what is the snowman's name?", "Olaf", "Sven", "Kristoff", "Hans"],
+    ["Which superhero comes from Wakanda?", "Black Panther", "Iron Man", "Thor", "Aquaman"],
+    ["Who played Forrest Gump?", "Tom Hanks", "Tom Cruise", "Kevin Costner", "Robin Williams"],
+    ["Which film made the line 'I will be back' famous?", "The Terminator", "Die Hard", "Rocky", "Predator"],
+    ["In Finding Nemo, who is the forgetful blue fish?", "Dory", "Marlin", "Gill", "Pearl"],
+    ["Which film series features Dominic Toretto?", "Fast & Furious", "Mission: Impossible", "The Bourne Identity", "John Wick"]
   ] },
   sports: { label: "Cricket & Sports", q: [
     ["How many players does a cricket team have on the field?", "11", "9", "10", "12"],
@@ -54,7 +79,15 @@ const TRIVIA = {
     ["Which sport uses a shuttlecock?", "Badminton", "Tennis", "Squash", "Table tennis"],
     ["Roughly how long is a marathon?", "42 km", "21 km", "30 km", "50 km"],
     ["In which sport would you perform a slam dunk?", "Basketball", "Volleyball", "Handball", "Netball"],
-    ["What is the highest score possible with a single dart?", "60", "50", "100", "180"]
+    ["What is the highest score possible with a single dart?", "60", "50", "100", "180"],
+    ["How many players does a basketball team have on court?", "5", "6", "7", "11"],
+    ["Which country hosts the Wimbledon tennis tournament?", "United Kingdom", "France", "USA", "Australia"],
+    ["In cricket, how many runs do you get for hitting the ball over the boundary without a bounce?", "6", "4", "5", "8"],
+    ["What does LBW stand for in cricket?", "Leg before wicket", "Left behind wicket", "Leg ball wide", "Long ball wicket"],
+    ["Which sport is Lionel Messi famous for?", "Football", "Tennis", "Basketball", "Rugby"],
+    ["How many holes are in a standard round of golf?", "18", "9", "12", "20"],
+    ["Which Indian won Olympic gold in javelin at the Tokyo Games?", "Neeraj Chopra", "Abhinav Bindra", "Bajrang Punia", "PV Sindhu"],
+    ["In which sport do players hit a puck?", "Ice hockey", "Polo", "Lacrosse", "Squash"]
   ] },
   geography: { label: "Geography", q: [
     ["What is the capital of Australia?", "Canberra", "Sydney", "Melbourne", "Perth"],
@@ -68,7 +101,15 @@ const TRIVIA = {
     ["Which is the smallest country in the world?", "Vatican City", "Monaco", "Maldives", "San Marino"],
     ["What is the capital of Canada?", "Ottawa", "Toronto", "Vancouver", "Montreal"],
     ["Which Indian city is known as the Pink City?", "Jaipur", "Udaipur", "Jodhpur", "Mysuru"],
-    ["The Great Barrier Reef lies off the coast of which country?", "Australia", "Indonesia", "Philippines", "Fiji"]
+    ["The Great Barrier Reef lies off the coast of which country?", "Australia", "Indonesia", "Philippines", "Fiji"],
+    ["Which river flows through Egypt?", "Nile", "Amazon", "Ganga", "Danube"],
+    ["What is the capital of France?", "Paris", "Lyon", "Marseille", "Nice"],
+    ["Which country is shaped like a boot?", "Italy", "Spain", "Greece", "Portugal"],
+    ["Mount Fuji is in which country?", "Japan", "China", "South Korea", "Nepal"],
+    ["Which is the largest continent?", "Asia", "Africa", "Europe", "North America"],
+    ["What is the capital of India?", "New Delhi", "Mumbai", "Kolkata", "Bengaluru"],
+    ["Which country has the cities Sydney and Melbourne?", "Australia", "New Zealand", "Canada", "South Africa"],
+    ["Which sea lies between Europe and Africa?", "Mediterranean Sea", "Red Sea", "Black Sea", "Arabian Sea"]
   ] },
   science: { label: "Science", q: [
     ["What is the chemical formula for water?", "H2O", "CO2", "O2", "NaCl"],
@@ -82,7 +123,15 @@ const TRIVIA = {
     ["What is the chemical symbol for gold?", "Au", "Ag", "Go", "Gd"],
     ["Which blood cells fight infection?", "White blood cells", "Red blood cells", "Platelets", "Plasma"],
     ["Roughly how fast does light travel?", "300,000 km per second", "300 km per second", "3,000 km per second", "30,000 km per second"],
-    ["What is the centre of an atom called?", "Nucleus", "Electron", "Proton", "Core"]
+    ["What is the centre of an atom called?", "Nucleus", "Electron", "Proton", "Core"],
+    ["Which gas do humans need to breathe?", "Oxygen", "Carbon dioxide", "Helium", "Nitrogen"],
+    ["How many planets are in our solar system?", "8", "7", "9", "10"],
+    ["What do you call animals that eat only plants?", "Herbivores", "Carnivores", "Omnivores", "Insectivores"],
+    ["Which part of a plant makes food from sunlight?", "Leaves", "Roots", "Stem", "Flowers"],
+    ["What is water called in its solid form?", "Ice", "Steam", "Dew", "Mist"],
+    ["Which vitamin does sunlight help your body make?", "Vitamin D", "Vitamin C", "Vitamin A", "Vitamin B12"],
+    ["Which is the nearest star to Earth?", "The Sun", "Sirius", "Polaris", "Alpha Centauri"],
+    ["Which organs do we breathe with?", "Lungs", "Kidneys", "Liver", "Stomach"]
   ] },
   food: { label: "Food", q: [
     ["What is the main ingredient in guacamole?", "Avocado", "Cucumber", "Peas", "Spinach"],
@@ -96,7 +145,15 @@ const TRIVIA = {
     ["Which fruit is called the king of fruits in India?", "Mango", "Banana", "Apple", "Jackfruit"],
     ["What is tofu made from?", "Soybeans", "Milk", "Rice", "Chickpeas"],
     ["Which nut is used to make marzipan?", "Almond", "Cashew", "Walnut", "Pistachio"],
-    ["Which drink is made from roasted beans?", "Coffee", "Tea", "Cocoa butter", "Lassi"]
+    ["Which drink is made from roasted beans?", "Coffee", "Tea", "Cocoa butter", "Lassi"],
+    ["Which fruit is dried to make raisins?", "Grapes", "Plums", "Dates", "Figs"],
+    ["What are French fries made from?", "Potatoes", "Corn", "Rice", "Bananas"],
+    ["Which country are tacos from?", "Mexico", "Spain", "Brazil", "Italy"],
+    ["What is the main ingredient in dal?", "Lentils", "Rice", "Wheat", "Potatoes"],
+    ["Which vegetable is known for making you cry when you cut it?", "Onion", "Carrot", "Tomato", "Cucumber"],
+    ["Which sweet is made from cocoa beans?", "Chocolate", "Toffee", "Jalebi", "Marshmallow"],
+    ["Shawarma meat is traditionally cooked on what?", "A vertical rotating spit", "A flat griddle", "A clay oven", "An open pan"],
+    ["Satay sauce is made mainly from which nut?", "Peanut", "Cashew", "Almond", "Walnut"]
   ] },
   tech: { label: "Tech", q: [
     ["What does WWW stand for?", "World Wide Web", "World Web Wide", "Wide World Web", "Web World Wide"],
@@ -110,6 +167,64 @@ const TRIVIA = {
     ["Which symbol appears in every email address?", "@", "#", "&", "%"],
     ["Which language is mainly used to style web pages?", "CSS", "SQL", "Python", "C++"],
     ["What does USB stand for?", "Universal Serial Bus", "United System Board", "Universal System Bridge", "Unified Serial Board"],
-    ["What does Wi-Fi let a device do?", "Connect to a network without a cable", "Charge without a cable", "Store more files", "Take better photos"]
+    ["What does Wi-Fi let a device do?", "Connect to a network without a cable", "Charge without a cable", "Store more files", "Take better photos"],
+    ["What does AI stand for?", "Artificial Intelligence", "Automated Internet", "Advanced Interface", "Analog Input"],
+    ["Which company makes the iPhone?", "Apple", "Samsung", "Google", "Nokia"],
+    ["What does GPS stand for?", "Global Positioning System", "General Phone Signal", "Global Phone Service", "Ground Position Sensor"],
+    ["Which key do you hold to type a capital letter?", "Shift", "Tab", "Alt", "Escape"],
+    ["What does HTML stand for?", "HyperText Markup Language", "High Tech Modern Language", "Home Tool Markup Language", "Hyperlink Text Main Language"],
+    ["Which company owns YouTube?", "Google", "Meta", "Amazon", "Netflix"],
+    ["In software, what is a bug?", "An error in the code", "A type of virus scanner", "A fast processor", "A storage device"],
+    ["Which of these is a web browser?", "Chrome", "Excel", "Photoshop", "Windows"]
   ] }
 };
+TRIVIA.history = { label: "History", q: [
+  ["Who was the first Prime Minister of India?", "Jawaharlal Nehru", "Mahatma Gandhi", "Sardar Patel", "Indira Gandhi"],
+  ["In which year did India gain independence?", "1947", "1942", "1950", "1930"],
+  ["Who built the Taj Mahal?", "Shah Jahan", "Akbar", "Aurangzeb", "Humayun"],
+  ["Who was the first person to walk on the Moon?", "Neil Armstrong", "Buzz Aldrin", "Yuri Gagarin", "Michael Collins"],
+  ["In which year did World War II end?", "1945", "1918", "1939", "1950"],
+  ["Which ancient people built the pyramids of Giza?", "Egyptians", "Romans", "Greeks", "Persians"],
+  ["Who is known as the Father of the Nation in India?", "Mahatma Gandhi", "Jawaharlal Nehru", "B. R. Ambedkar", "Subhas Chandra Bose"],
+  ["Which ship sank on its first voyage in 1912?", "Titanic", "Lusitania", "Britannic", "Olympic"],
+  ["Who painted the Mona Lisa?", "Leonardo da Vinci", "Michelangelo", "Pablo Picasso", "Vincent van Gogh"],
+  ["Who was the first President of the United States?", "George Washington", "Abraham Lincoln", "Thomas Jefferson", "John Adams"],
+  ["In which year was the UAE formed?", "1971", "1947", "1961", "1981"],
+  ["Who discovered penicillin?", "Alexander Fleming", "Louis Pasteur", "Marie Curie", "Isaac Newton"],
+  ["Which empire did Akbar rule?", "Mughal Empire", "Maratha Empire", "Gupta Empire", "Ottoman Empire"],
+  ["Who is credited with inventing the telephone?", "Alexander Graham Bell", "Thomas Edison", "Nikola Tesla", "Guglielmo Marconi"]
+] };
+TRIVIA.nature = { label: "Animals & Nature", q: [
+  ["Which is the fastest land animal?", "Cheetah", "Lion", "Horse", "Greyhound"],
+  ["How many legs does a spider have?", "8", "6", "10", "12"],
+  ["Which bird can fly backwards?", "Hummingbird", "Eagle", "Parrot", "Sparrow"],
+  ["What is India's national animal?", "Tiger", "Lion", "Elephant", "Leopard"],
+  ["What is India's national bird?", "Peacock", "Parrot", "Kingfisher", "Eagle"],
+  ["Which animal is called the ship of the desert?", "Camel", "Horse", "Donkey", "Elephant"],
+  ["Which is the largest land animal?", "African elephant", "Hippopotamus", "Rhinoceros", "Giraffe"],
+  ["What do giant pandas mainly eat?", "Bamboo", "Fish", "Honey", "Berries"],
+  ["Which of these mammals can truly fly?", "Bat", "Flying squirrel", "Sugar glider", "Lemur"],
+  ["How many hearts does an octopus have?", "3", "1", "2", "8"],
+  ["Which animal is famous for changing colour to blend in?", "Chameleon", "Gecko", "Iguana", "Frog"],
+  ["What is the national bird of the UAE?", "Falcon", "Eagle", "Flamingo", "Peacock"],
+  ["Which is the largest living bird?", "Ostrich", "Emu", "Albatross", "Eagle"],
+  ["What is a group of lions called?", "A pride", "A pack", "A herd", "A flock"]
+] };
+TRIVIA.india = { label: "India", q: [
+  ["What is the capital of Maharashtra?", "Mumbai", "Pune", "Nagpur", "Nashik"],
+  ["Which city is called the Silicon Valley of India?", "Bengaluru", "Hyderabad", "Pune", "Chennai"],
+  ["What is India's currency?", "Rupee", "Taka", "Dirham", "Rupiah"],
+  ["Which festival is known as the festival of lights?", "Diwali", "Holi", "Eid", "Pongal"],
+  ["How many states does India have?", "28", "25", "29", "30"],
+  ["Which state is famous for its backwaters?", "Kerala", "Goa", "Punjab", "Rajasthan"],
+  ["In which city is the Gateway of India?", "Mumbai", "Delhi", "Kolkata", "Chennai"],
+  ["Which city is known for the Charminar?", "Hyderabad", "Lucknow", "Jaipur", "Agra"],
+  ["What is India's national flower?", "Lotus", "Rose", "Marigold", "Jasmine"],
+  ["Which is the largest Indian state by area?", "Rajasthan", "Maharashtra", "Madhya Pradesh", "Uttar Pradesh"],
+  ["Konkani is the official language of which state?", "Goa", "Kerala", "Gujarat", "Odisha"],
+  ["Who wrote the national anthem, Jana Gana Mana?", "Rabindranath Tagore", "Bankim Chandra Chatterjee", "Sarojini Naidu", "Mahatma Gandhi"],
+  ["Which desert is in Rajasthan?", "Thar", "Gobi", "Sahara", "Kalahari"],
+  ["Which Indian city is the Taj Mahal in?", "Agra", "Delhi", "Jaipur", "Lucknow"]
+] };
+/* Flags: the question is built in the game from this list, with three other countries as wrong answers. */
+const FLAGS = [["India","IN"],["United Arab Emirates","AE"],["Japan","JP"],["United States","US"],["United Kingdom","GB"],["Canada","CA"],["Australia","AU"],["Brazil","BR"],["France","FR"],["Germany","DE"],["Italy","IT"],["Spain","ES"],["China","CN"],["South Korea","KR"],["Russia","RU"],["Mexico","MX"],["South Africa","ZA"],["Egypt","EG"],["Saudi Arabia","SA"],["Pakistan","PK"],["Bangladesh","BD"],["Sri Lanka","LK"],["Nepal","NP"],["Turkey","TR"],["Greece","GR"],["Sweden","SE"],["Norway","NO"],["Switzerland","CH"],["Netherlands","NL"],["Portugal","PT"],["Argentina","AR"],["Indonesia","ID"],["Thailand","TH"],["Vietnam","VN"],["Philippines","PH"],["Malaysia","MY"],["Singapore","SG"],["New Zealand","NZ"],["Ireland","IE"],["Kenya","KE"],["Nigeria","NG"],["Qatar","QA"],["Kuwait","KW"],["Oman","OM"],["Bahrain","BH"],["Israel","IL"],["Iran","IR"],["Ukraine","UA"],["Poland","PL"],["Belgium","BE"],["Austria","AT"],["Denmark","DK"],["Finland","FI"],["Jamaica","JM"],["Cuba","CU"],["Chile","CL"],["Colombia","CO"],["Peru","PE"],["Morocco","MA"],["Ethiopia","ET"]];
