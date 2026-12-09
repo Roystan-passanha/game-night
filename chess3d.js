@@ -3,7 +3,7 @@
 const Board3D = (() => {
   const URL3 = "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
   let T = null, R = null, box = null, onTap = null, onReady = null, ok = false;
-  let theta = 0, phi = 0.92, dist = 13.2, flipped = false, lastW = 0, dirty = true, anims = [];
+  let theta = 0, phi = 0.8, dist = 16.5, flipped = false, lastW = 0, dirty = true, anims = [];
   const meshes = {};          // square -> { mesh, v }
   const X = sq => (sq & 7) - 3.5, Z = sq => 3.5 - (sq >> 3);
 
@@ -23,9 +23,9 @@ const Board3D = (() => {
       add(lathe([[0, 0], [.33, 0], [.33, .08], [.24, .12], [.21, .22], [0, .22]], mat));
       const s = new T.Shape(); const P = [[-.18, 0], [.22, 0], [.2, .25], [.1, .45], [.22, .62], [.3, .8], [.2, .95], [.05, 1], [0, 1.12], [-.08, .98], [-.2, .8], [-.38, .62], [-.42, .5], [-.3, .46], [-.15, .55], [-.2, .3]];
       s.moveTo(P[0][0], P[0][1]); P.slice(1).forEach(p => s.lineTo(p[0], p[1])); s.closePath();
-      const head = add(new T.Mesh(new T.ExtrudeGeometry(s, { depth: .18, bevelEnabled: true, bevelThickness: .03, bevelSize: .03, bevelSegments: 2 }), mat));
-      head.scale.setScalar(.72); head.position.set(v > 0 ? .065 : -.065, .2, 0);
-      head.rotation.y = v > 0 ? -Math.PI / 2 : Math.PI / 2;      // face the other side
+      const head = add(new T.Mesh(new T.ExtrudeGeometry(s, { depth: .3, bevelEnabled: true, bevelThickness: .04, bevelSize: .03, bevelSegments: 2 }), mat));
+      head.scale.setScalar(.72); head.position.set(v > 0 ? .1 : -.1, .2, v > 0 ? .06 : -.06);
+      head.rotation.y = v > 0 ? -Math.PI / 2 + .55 : Math.PI / 2 + .55;      // face the other side, turned a little so the shape reads
     }
     g.traverse(o => { o.userData.piece = true; });
     return g;
@@ -41,7 +41,7 @@ const Board3D = (() => {
     const scene = new T.Scene(), camera = new T.PerspectiveCamera(36, 1, 0.1, 100);
     scene.add(new T.HemisphereLight(0xffffff, 0x30303a, 1.5));
     const sun = new T.DirectionalLight(0xffffff, 2.2); sun.position.set(4, 10, 6); scene.add(sun);
-    const rim = new T.DirectionalLight(0xbfd4ff, 1.1); rim.position.set(-6, 5, -7); scene.add(rim);
+    const rim = new T.DirectionalLight(0xbfd4ff, 1.8); rim.position.set(-6, 5, -7); scene.add(rim);
     const base = new T.Mesh(new T.BoxGeometry(9, .4, 9), new T.MeshStandardMaterial({ color: 0x16161a, metalness: .6, roughness: .35 })); base.position.y = -.21; scene.add(base);
     const edge = new T.Mesh(new T.BoxGeometry(8.24, .06, 8.24), new T.MeshStandardMaterial({ color: 0xe8e8ee, metalness: .9, roughness: .2 })); edge.position.y = -.035; scene.add(edge);
     const lt = new T.MeshStandardMaterial({ color: 0xc9c9d2, roughness: .45, metalness: .15 }), dk = new T.MeshStandardMaterial({ color: 0x55555f, roughness: .45, metalness: .25 });
@@ -51,7 +51,7 @@ const Board3D = (() => {
     renderer.domElement.className = "board3d-canvas"; box.appendChild(renderer.domElement);
     R = { renderer, scene, camera, pieces, marks,
       white: new T.MeshStandardMaterial({ color: 0xf4f4f6, roughness: .32, metalness: .12 }),
-      black: new T.MeshStandardMaterial({ color: 0x1b1b20, roughness: .28, metalness: .55 }),
+      black: new T.MeshStandardMaterial({ color: 0x2b2b33, roughness: .3, metalness: .5 }),
       ray: new T.Raycaster(), plane: new T.Plane(new T.Vector3(0, 1, 0), 0) };
     wire(renderer.domElement); ok = true;
     requestAnimationFrame(loop); if (onReady) onReady();
@@ -81,7 +81,7 @@ const Board3D = (() => {
       if (pts.size === 2) {
         pts.set(e.pointerId, [e.clientX, e.clientY]);
         const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
-        if (pinch) { dist = Math.max(8.5, Math.min(22, dist * pinch / d)); dirty = true; } pinch = d; moved = 99; return;
+        if (pinch) { dist = Math.max(9, Math.min(26, dist * pinch / d)); dirty = true; } pinch = d; moved = 99; return;
       }
       const dx = e.clientX - p[0], dy = e.clientY - p[1]; moved += Math.abs(dx) + Math.abs(dy);
       if (moved > 8) { theta -= dx * 0.009; phi = Math.max(0.12, Math.min(1.42, phi - dy * 0.007)); dirty = true; }
@@ -98,7 +98,7 @@ const Board3D = (() => {
       const f = Math.floor(p.x + 4), rk = Math.floor(4 - p.z); if (f >= 0 && f < 8 && rk >= 0 && rk < 8) onTap(rk * 8 + f);
     };
     el.addEventListener("pointerup", up); el.addEventListener("pointercancel", e => { pts.delete(e.pointerId); pinch = 0; });
-    el.addEventListener("wheel", e => { e.preventDefault(); dist = Math.max(8.5, Math.min(22, dist + e.deltaY * 0.01)); dirty = true; }, { passive: false });
+    el.addEventListener("wheel", e => { e.preventDefault(); dist = Math.max(9, Math.min(26, dist + e.deltaY * 0.01)); dirty = true; }, { passive: false });
   }
   function mark(sq, color, opacity, kind) {
     const geo = kind === "dot" ? new T.CylinderGeometry(.16, .16, .03, 24) : kind === "ring" ? new T.TorusGeometry(.4, .05, 10, 32) : new T.BoxGeometry(.96, .02, .96);
@@ -129,5 +129,5 @@ const Board3D = (() => {
     box = el; onTap = tap; onReady = ready; if (!box) return;
     try { import(URL3).then(m => { T = m; try { setup(); } catch (e) { ok = false; } }).catch(() => {}); } catch (e) {}
   }
-  return { mount, set, ready: () => ok, resetView() { theta = flipped ? Math.PI : 0; phi = 0.92; dist = 13.2; dirty = true; } };
+  return { mount, set, ready: () => ok, resetView() { theta = flipped ? Math.PI : 0; phi = 0.8; dist = 16.5; dirty = true; } };
 })();
