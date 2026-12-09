@@ -1,5 +1,28 @@
 /* Chess. Play the bot at six levels, or someone in the room. The board is 3D (drag to turn it), with a flat 2D view as well. */
-const GLYPH = { 1: "♟", 2: "♞", 3: "♝", 4: "♜", 5: "♛", 6: "♚" };
+const GLYPH = { 1: "♟\uFE0E", 2: "♞\uFE0E", 3: "♝\uFE0E", 4: "♜\uFE0E", 5: "♛\uFE0E", 6: "♚\uFE0E" };     // FE0E = plain text, so phones don't swap in a coloured emoji
+/* Flat-board pieces are drawn as shapes, not font characters: phones show the pawn character as a black emoji whatever colour you ask for. */
+const SIDE = {
+  1: [[.3, 0], [.3, .06], [.22, .1], [.24, .16], [.12, .22], [.1, .42], [.17, .46], [.1, .5]],
+  4: [[.33, 0], [.33, .08], [.25, .12], [.22, .5], [.29, .54], [.29, .76], [.17, .76], [.17, .67], [.08, .67], [.08, .76]],
+  3: [[.32, 0], [.32, .08], [.22, .12], [.12, .3], [.1, .55], [.18, .6], [.1, .66], [.17, .8], [.1, .94], [0, 1]],
+  5: [[.35, 0], [.35, .08], [.25, .13], [.14, .35], [.12, .75], [.22, .8], [.14, .86], [.27, 1.1], [.13, .98], [0, 1.1]],
+  6: [[.36, 0], [.36, .08], [.26, .13], [.15, .38], [.13, .82], [.24, .87], [.15, .93], [.24, 1.12], [0, 1.14]],
+  2: [[.33, 0], [.33, .08], [.24, .12], [.21, .22]]
+};
+const HORSE = [[-.18, 0], [.22, 0], [.2, .25], [.1, .45], [.22, .62], [.3, .8], [.2, .95], [.05, 1], [0, 1.12], [-.08, .98], [-.2, .8], [-.38, .62], [-.42, .5], [-.3, .46], [-.15, .55], [-.2, .3]];
+const pieceSvg = {};
+function pieceArt(v) {
+  if (pieceSvg[v]) return pieceSvg[v];
+  const a = Math.abs(v), fill = v > 0 ? "#ffffff" : "#16161a", line = v > 0 ? "#16161a" : "#f0f0f4", side = SIDE[a];
+  const pts = side.map(p => p[0] + "," + -p[1]).concat(side.slice().reverse().map(p => -p[0] + "," + -p[1])).join(" ");
+  let extra = "";
+  if (a === 1) extra = '<circle cx="0" cy="-.64" r=".17"/>';
+  if (a === 3) extra = '<circle cx="0" cy="-1.05" r=".06"/>';
+  if (a === 5) extra = '<circle cx="0" cy="-1.16" r=".07"/><circle cx="-.27" cy="-1.13" r=".06"/><circle cx=".27" cy="-1.13" r=".06"/>';
+  if (a === 6) extra = '<rect x="-.04" y="-1.44" width=".08" height=".32"/><rect x="-.13" y="-1.36" width=".26" height=".08"/>';
+  if (a === 2) extra = '<polygon points="' + HORSE.map(p => (p[0] * .95) + "," + -(p[1] * .95 + .2)).join(" ") + '"/>';
+  return (pieceSvg[v] = '<svg viewBox="-.55 -1.5 1.1 1.56" class="pc2" aria-hidden="true"><g fill="' + fill + '" stroke="' + line + '" stroke-width=".05" stroke-linejoin="round"><polygon points="' + pts + '"/>' + extra + "</g></svg>");
+}
 const BOT = "Bot 🤖";
 const BOT_TAUNT = { cap: ["😈", "🍿 Yum", "Thanks for that", "😇 Oops"], check: ["👀 Check", "🫣 Careful", "⏰ Tick tock"], win: ["🤖 Good game", "😎 Too easy"], lose: ["😭", "🫡 Well played", "ಠ_ಠ"] };
 let sel = null, targets = [], opt = null, flat = false, want3d = true, worker = null, thinking = null, pendingPromo = null, lastFenShown = "";
@@ -103,7 +126,7 @@ function paint() {
   for (let row = 0; row < 8; row++) for (let col = 0; col < 8; col++) {
     const r = flip ? row : 7 - row, f = flip ? 7 - col : col, sq = r * 8 + f, v = S.b[sq];
     const d = el("button", "sq " + ((r + f) % 2 ? "lt" : "dk") + (sq === sel ? " sel" : "") + (last && (sq === last.f || sq === last.t) ? " last" : "") + (sq === check ? " chk" : ""));
-    if (v) d.appendChild(el("span", v > 0 ? "wp" : "bp", GLYPH[Math.abs(v)]));
+    if (v) { const p = el("span", v > 0 ? "wp" : "bp"); p.innerHTML = pieceArt(v); d.appendChild(p); }
     const t = tg.find(x => x.t === sq); if (t) d.appendChild(el("i", t.cap ? "ring" : "dot"));
     d.setAttribute("aria-label", Chess.sqName(sq)); d.onclick = () => tapSquare(sq);
     g.appendChild(d);

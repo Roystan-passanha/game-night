@@ -311,3 +311,6 @@ body.has-chat .screen.active .main-btn{bottom:calc(60px + env(safe-area-inset-bo
 #promo{position:fixed;inset:0;z-index:40;display:none;place-items:center;padding:20px;background:rgba(3,3,4,.8)}
 #promo.on{display:grid}
 #promo button{flex:1;min-width:120px}
+.sq .wp,.sq .bp{display:grid;place-items:center;width:100%;height:100%;text-shadow:none}
+.sq .pc2{width:78%;height:86%;display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.pbar .took{font-family:"Apple Symbols","Segoe UI Symbol","Noto Sans Symbols2",sans-serif;font-variant-emoji:text}
