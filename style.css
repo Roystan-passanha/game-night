@@ -285,3 +285,29 @@ body.has-chat #rxTray{bottom:266px}
 body.has-chat .screen.active .main-btn{bottom:calc(60px + env(safe-area-inset-bottom,0px))}
 .screen.active .main-btn:not(:disabled){background:#fff;color:#0b0b0d;border:1px solid #fff}
 .flag{font-size:5.5rem;line-height:1.1;text-align:center;margin-bottom:4px}
+
+/* chess */
+.boardbox{position:relative;width:100%;aspect-ratio:1;margin:8px 0}
+#board3d{position:absolute;inset:0}
+#board3d canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.board2d{position:absolute;inset:0;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.3)}
+.sq{position:relative;min-height:0;padding:0;border:0;border-radius:0;box-shadow:none;display:grid;place-items:center;font-size:min(9.5vw,54px);line-height:1}
+.sq:active{transform:none}
+.sq.lt{background:#c9c9d2} .sq.dk{background:#6a6a75}
+.sq.lt:hover{background:#c9c9d2} .sq.dk:hover{background:#6a6a75}
+.sq.last{box-shadow:inset 0 0 0 100px rgba(255,255,255,.22)}
+.sq.sel{box-shadow:inset 0 0 0 4px #7ee0a8}
+.sq.chk{box-shadow:inset 0 0 0 100px rgba(255,77,77,.55)}
+.sq .wp{color:#fff;text-shadow:0 0 2px #000,0 1px 2px #000,0 0 1px #000}
+.sq .bp{color:#111;text-shadow:0 0 2px rgba(255,255,255,.7)}
+.sq .dot{position:absolute;width:28%;height:28%;border-radius:50%;background:rgba(126,224,168,.9);pointer-events:none}
+.sq .ring{position:absolute;inset:6%;border-radius:50%;border:4px solid rgba(126,224,168,.95);pointer-events:none}
+.pbar{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);min-height:44px}
+.pbar.on{border-color:rgba(255,255,255,.75);background:rgba(255,255,255,.1)}
+.pbar.on b::after{content:" · to move";font-weight:400;color:var(--muted)}
+.pbar .pc{width:14px;height:14px;border-radius:50%;border:1px solid rgba(255,255,255,.6)}
+.pbar .pc.w{background:#fff} .pbar .pc.b{background:#111}
+.pbar .took{margin-left:auto;color:var(--muted);letter-spacing:-.12em;font-size:1.05rem}
+#promo{position:fixed;inset:0;z-index:40;display:none;place-items:center;padding:20px;background:rgba(3,3,4,.8)}
+#promo.on{display:grid}
+#promo button{flex:1;min-width:120px}

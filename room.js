@@ -199,7 +199,7 @@ const Room = {
     }, 250);
   }
 };
-const MAIN_BTNS = ["createBtn", "joinBtn", "startBtn", "teamsGo", "spinBtn", "startTimer", "gotIt", "nextTurn", "again", "secretBtn", "nextRound", "didIt", "roleBtn", "nextNight", "playAgain", "goBtn", "nextUp", "nextQ"];
+const MAIN_BTNS = ["createBtn", "joinBtn", "startBtn", "teamsGo", "spinBtn", "startTimer", "gotIt", "nextTurn", "again", "secretBtn", "nextRound", "didIt", "roleBtn", "nextNight", "playAgain", "goBtn", "nextUp", "nextQ", "rematch"];
 const need = (min, extra) => { const n = min - G.players.length; return n > 0 ? "Add " + n + " more player" + (n > 1 ? "s" : "") + " to start. This game needs at least " + min + (extra ? ", " + extra : "") + "." : null; };
 function twoTap(btn, warn, go) {       // destructive buttons ask for a second tap
   let armed = null; const label = btn.textContent;
@@ -377,6 +377,7 @@ function render() {
     $("#lobbyWait").textContent = "You're in. " + G.host + " starts the game when everyone has joined.";
     $("#lobbySteps").textContent = isHost ? "Step 2 of 3 · Get everyone in" : "Step 2 of 2 · Wait for the host";
     $("#lobbyEmpty").textContent = G.players.length > 1 ? "" : isHost ? "Just you so far. Tap Share invite link and send it to your group." : "";
+    if (GAME.lobby) GAME.lobby();
     const why = GAME.canStart(); $("#startBtn").disabled = !!why; $("#setupErr").textContent = why || "";
     document.querySelectorAll(".optrow").forEach(row => row.querySelectorAll(".opt").forEach(o => o.classList.toggle("on", o.dataset.v === String(G[row.dataset.k]))));
     return show("s-lobby");
