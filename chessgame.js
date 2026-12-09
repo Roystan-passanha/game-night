@@ -27,6 +27,7 @@ const BOT = "Bot 🤖";
 const BOT_TAUNT = { cap: ["😈", "🍿 Yum", "Thanks for that", "😇 Oops"], check: ["👀 Check", "🫣 Careful", "⏰ Tick tock"], win: ["🤖 Good game", "😎 Too easy"], lose: ["😭", "🫡 Well played", "ಠ_ಠ"] };
 let sel = null, targets = [], opt = null, flat = false, want3d = true, worker = null, thinking = null, pendingPromo = null, lastFenShown = "";
 
+let awayDismissed = null;
 const colourOf = name => name === G.white ? 1 : name === G.black ? -1 : 0;
 const myColour = () => colourOf(me);
 const toMove = () => (viewFen().split(" ")[1] === "w" ? G.white : G.black);
@@ -77,7 +78,7 @@ function botTurn() {                // host only: ask the worker for a move when
     setTimeout(() => { if (G && G.fen === fenNow && isHost) apply({ a: "move", from: BOT, f: mv.f, t: mv.t, pr: mv.pr, id: uid() }); }, Math.max(0, 650 - (Date.now() - t0)));
   };
   try {
-    if (!worker) { worker = new Worker("chess-engine.js?v=19"); worker.onerror = () => { worker = null; thinking = null; }; }
+    if (!worker) { worker = new Worker("chess-engine.js?v=22"); worker.onerror = () => { worker = null; thinking = null; }; }
     worker.onmessage = e => { if (e.data.id === fenNow) play(e.data.move); };
     worker.postMessage({ id: fenNow, fen: fenNow, level: G.level });
   } catch (e) { setTimeout(() => play(Chess.best(fenNow, G.level)), 50); }      // no worker support: think on the page
@@ -152,6 +153,11 @@ function paint() {
   const lg = $("#moveLog"); lg.innerHTML = "";
   if (!G.log.length) lg.appendChild(el("span", "hint", "No moves yet. White goes first."));
   for (let i = Math.max(0, (G.log.length - 12) & ~1); i < G.log.length; i += 2) lg.appendChild(el("span", "chip", (i / 2 + 1) + ". " + G.log[i] + (G.log[i + 1] ? "  " + G.log[i + 1] : "")));
+  // the other player dropped out: offer to carry on against the bot
+  const opp = mine > 0 ? G.black : mine < 0 ? G.white : null, oppGone = G.mode === "friend" && !G.over && opp && (G.away || []).includes(opp);
+  if (!oppGone) awayDismissed = null;
+  $("#awayCard").style.display = oppGone && awayDismissed !== opp ? "" : "none";
+  if (oppGone) $("#awayText").textContent = opp + " has left or lost their connection. Carry on against the bot from this position, or wait for them.";
   $("#resign").style.display = !G.over && mine ? "" : "none";
   $("#rematch").style.display = G.over ? "" : "none";
   $("#overNote").textContent = G.over && !isHost ? "The host can start a rematch." : "";
@@ -182,6 +188,12 @@ Room.init({
         const c = colourOf(a.from); if (G.phase !== "play" || G.over || !c) return false;
         finish(c > 0 ? "black" : "white", a.from + " resigning"); break;
       }
+      case "tobot": {               // the remaining player swaps the missing opponent for the bot
+        const c = colourOf(a.from), opp = c > 0 ? G.black : G.white;
+        if (G.phase !== "play" || G.over || G.mode !== "friend" || !c || !(G.away || []).includes(opp) || !Chess.LEVELS[a.level]) return false;
+        if (c > 0) G.black = BOT; else G.white = BOT;
+        G.mode = "bot"; G.level = a.level; G.left = opp; break;
+      }
       case "rematch": if (host && G.phase === "play" && G.over) startGame(true); else return false; break;
       default: return false;
     }
@@ -200,3 +212,5 @@ $("#resetView").onclick = () => { if (typeof Board3D !== "undefined") Board3D.re
 twoTap($("#resign"), "Tap again to resign this game", () => send({ a: "resign" }));
 $("#rematch").onclick = () => send({ a: "rematch" });
 document.querySelectorAll("#promo button").forEach(b => b.onclick = () => { if (pendingPromo) sendMove(pendingPromo.f, pendingPromo.t, +b.dataset.p); });
+document.querySelectorAll("#awayLevels button").forEach(b => b.onclick = () => send({ a: "tobot", level: b.dataset.v }));
+$("#awayWait").onclick = () => { awayDismissed = myColour() > 0 ? G.black : G.white; paint(); };

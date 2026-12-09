@@ -215,7 +215,7 @@ function readMe() {
   store.set("gn_me", me); $("#homeErr").textContent = ""; return true;
 }
 function setUrl() { try { history.replaceState(null, "", location.pathname + "?room=" + room); } catch (e) {} }
-function becomeHost() { isHost = true; document.body.classList.add("host"); setUrl(); connect(); wake(); lastTick = Date.now(); Net.pub(topicB(), ++beatN); }
+function becomeHost() { presSeen = {}; presStart = Date.now(); isHost = true; document.body.classList.add("host"); setUrl(); connect(); wake(); lastTick = Date.now(); Net.pub(topicB(), ++beatN); }
 
 /* ---------- connections, and handing the host job to another phone ----------
    The host phone referees the game. It writes a heartbeat every few seconds. If the heartbeat stops
@@ -263,6 +263,22 @@ function takeOver() {
     commit(); toast("You are the host now. " + old + " dropped out.");
   }).catch(() => {}).then(() => { taking = false; });
 }
+/* Presence: every phone ticks its own counter; the host watches them and lists who has gone quiet in G.away. */
+const presKey = n => String(n).replace(/[.#$\[\]\/]/g, "_");
+const presUrl = n => Net.db + "/r/" + room + "/pres" + (n ? "/" + encodeURIComponent(presKey(n)) : "") + ".json";
+let presSeen = {}, presStart = Date.now();
+function presence() {
+  if (!G || !room || !me) return;
+  fetch(presUrl(me), { method: "PUT", body: String(Date.now()) }).catch(() => {});
+  if (!isHost || suspect) return;
+  fetch(presUrl()).then(r => r.json()).then(all => {
+    all = all || {}; const now = Date.now();
+    Object.keys(all).forEach(k => { const p = presSeen[k]; if (!p || p.v !== all[k]) presSeen[k] = { v: all[k], at: now }; });
+    const away = (G.phones || []).filter(p => { const s = presSeen[presKey(p)]; return p !== me && (s ? now - s.at > 30000 : now - presStart > 40000); });
+    if (JSON.stringify(away) !== JSON.stringify(G.away || [])) { G.away = away; commit(); }
+  }).catch(() => {});
+}
+setInterval(presence, 10000);
 setInterval(() => {               // host: heartbeat. Others: watch it.
   if (!G || !room) return;
   if (isHost) { if (!suspect) Net.pub(topicB(), ++beatN); return; }
