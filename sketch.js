@@ -99,6 +99,7 @@ Room.init({
     if (me !== G.drawer && !$("#drawWord").dataset.full) $("#drawWord").textContent = mask(G.word, left < G.secs / 2);
     if (isHost && !G.paused && left <= 0) apply({ a: "timeout", from: me, id: uid() });
   },
+  turn() { return G.phase === "pick" || G.phase === "draw" ? G.drawer : null; }, turnKey() { return G.round + "." + G.ti; }, turnHint() { return "You are drawing"; },
   render() {
     if (shownTurn !== G.turnN) { shownTurn = G.turnN; wipePad(); $("#guessIn").value = ""; }
     const mine = me === G.drawer, tag = "Round " + G.round + " of " + G.rounds;

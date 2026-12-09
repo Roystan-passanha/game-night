@@ -78,7 +78,7 @@ function botTurn() {                // host only: ask the worker for a move when
     setTimeout(() => { if (G && G.fen === fenNow && isHost) apply({ a: "move", from: BOT, f: mv.f, t: mv.t, pr: mv.pr, id: uid() }); }, Math.max(0, 650 - (Date.now() - t0)));
   };
   try {
-    if (!worker) { worker = new Worker("chess-engine.js?v=22"); worker.onerror = () => { worker = null; thinking = null; }; }
+    if (!worker) { worker = new Worker("chess-engine.js?v=23"); worker.onerror = () => { worker = null; thinking = null; }; }
     worker.onmessage = e => { if (e.data.id === fenNow) play(e.data.move); };
     worker.postMessage({ id: fenNow, fen: fenNow, level: G.level });
   } catch (e) { setTimeout(() => play(Chess.best(fenNow, G.level)), 50); }      // no worker support: think on the page
@@ -199,6 +199,7 @@ Room.init({
     }
   },
   tick() { botTurn(); },
+  turn() { return G.phase === "play" && !G.over ? toMove() : null; }, turnKey() { return G.fen; }, turnHint() { return "Your move"; },
   render() {
     if (opt && opt.base !== G.fen) opt = null;
     if (sel != null && Chess.load(G.fen).t !== myColour()) { sel = null; targets = []; }

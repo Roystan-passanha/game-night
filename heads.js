@@ -68,6 +68,7 @@ Room.init({
     paintHold();
     if (isHost && Date.now() >= G.endAt + 800) apply({ a: "timeout", from: me, id: uid() });
   },
+  turn() { return G.phase === "ready" || G.phase === "play" ? G.holder : null; }, turnKey() { return G.turnN; }, turnHint() { return "Phone on your forehead"; },
   render() {
     const mine = me === G.holder, tag = "Round " + G.round + " of " + G.rounds;
     if (liTurn !== G.turnN) { liTurn = G.turnN; li = 0; }

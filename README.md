@@ -14,6 +14,7 @@ Live: https://roystan-passanha.github.io/game-night/
 - **Forehead**: phone on your forehead, the group gives clues, tilt down for correct and up to pass.
 - **Trivia**: pick a category and answer on your own phone. Solo, everyone for themselves, or two teams.
 - **Chess**: a 3D board you can turn, with a flat view too. Play the built-in bot at six levels or someone in the room. `chess-engine.js` is the rules and the bot, checked against standard perft counts.
+- **Puzzles**: word guess, sudoku, sliding tiles and memory match in one game. The first three are a race on the same puzzle, memory match is turn by turn. `puzzles.js`.
 - Antakshari (planned)
 
 ## How it works

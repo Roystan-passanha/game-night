@@ -372,6 +372,7 @@ function render() {
   $("#liveCard").style.display = inGame ? "" : "none";
   if (inGame) { scoreRows($("#liveScores"), standings); $("#liveTurn").textContent = GAME.liveNote ? "· " + GAME.liveNote() : ""; }
 
+  feel();
   renderChat();
   if ((G.waiting || []).includes(me) && G.phase !== "lobby") {
     $("#waitRoomSub").textContent = "A game is running. You are in for the next one, as soon as " + G.host + " starts it.";
@@ -433,11 +434,42 @@ function paintTimer(total) {
     lastWhole = s;
   }
 }
+/* ---------- feel: sounds, haptics, turn bar and banner ---------- */
+let muted = false; try { muted = localStorage.getItem("gn_mute") === "1"; } catch (e) {}
+const SFX = { tap: [[520, 0.03, 0.05]], turn: [[660, 0.09, 0.16], [880, 0.14, 0.16, 90]], move: [[440, 0.05, 0.1]], good: [[660, 0.08, 0.15], [990, 0.16, 0.15, 80]], bad: [[300, 0.12, 0.14], [220, 0.2, 0.14, 110]], phase: [[392, 0.07, 0.1], [523, 0.1, 0.1, 70]] };
+function sfx(name) { if (muted) return; (SFX[name] || []).forEach(n => setTimeout(() => tone(n[0], n[1], n[2]), n[3] || 0)); }
+function buzz(p) { if (muted) return; try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+function banner(text, sub) {
+  let b = $("#banner"); if (!b) { b = el("div"); b.id = "banner"; b.setAttribute("role", "status"); document.body.appendChild(b); }
+  b.innerHTML = ""; b.appendChild(el("b", "", text)); if (sub) b.appendChild(el("span", "", sub));
+  b.classList.remove("on"); void b.offsetWidth; b.classList.add("on"); clearTimeout(banner.t); banner.t = setTimeout(() => b.classList.remove("on"), 1900);
+}
+(function soundBtn() {
+  const top = document.querySelector(".top"); if (!top) return;
+  const b = el("button", "", ""); b.id = "muteBtn"; b.type = "button";
+  const paint = () => { b.textContent = muted ? "🔇" : "🔊"; b.setAttribute("aria-label", muted ? "Sound is off. Tap to turn on" : "Sound is on. Tap to turn off"); };
+  b.onclick = () => { muted = !muted; try { localStorage.setItem("gn_mute", muted ? "1" : "0"); } catch (e) {} paint(); toast(muted ? "Sound and vibration off" : "Sound and vibration on"); };
+  paint(); top.insertBefore(b, top.lastElementChild);
+})();
+let feelTurn = null, feelPhase = null;
+function feel() {
+  let bar = $("#turnBar");
+  if (!bar) { bar = el("div"); bar.id = "turnBar"; const top = document.querySelector(".top"); if (top && top.parentNode) top.parentNode.insertBefore(bar, top.nextSibling); else return; }
+  const playing = G.phase !== "lobby" && G.phase !== "end" && !(G.waiting || []).includes(me);
+  let up = null; try { up = playing && GAME.turn ? GAME.turn() : null; } catch (e) {}
+  bar.className = up ? (up === me ? "on mine" : "on") : "";
+  bar.textContent = up ? (up === me ? "Your turn" : up + "'s turn") : "";
+  const key = up ? up + "|" + (GAME.turnKey ? GAME.turnKey() : "") : null;
+  if (key !== feelTurn) { if (up === me && feelTurn !== undefined) { banner("Your turn", GAME.turnHint ? GAME.turnHint() : ""); sfx("turn"); buzz([40, 60, 40]); } feelTurn = key; }
+  if (G.phase !== feelPhase) { if (feelPhase && G.phase !== "lobby") sfx("phase"); feelPhase = G.phase; }
+}
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("button, a.game"); if (b && !b.disabled) { initAudio(); sfx("tap"); buzz(8); } }, true);
 let audio = null;
 function initAudio() { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === "suspended") audio.resume(); } catch (e) {} }
-function beep(freq, dur, vol) {
+function beep(freq, dur, vol) { if (!muted) tone(freq, dur, vol); }
+function tone(freq, dur, vol) {
   if (!audio) return;
-  try { const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = freq; g.gain.value = vol || 0.2; o.connect(g); g.connect(audio.destination); o.start(); o.stop(audio.currentTime + dur); } catch (e) {}
+  try { const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = freq; const t = audio.currentTime, v = vol || 0.2; o.type = "sine"; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + dur + 0.02); } catch (e) {}
 }
 function party(key, on) {
   if (key === partyKey) return; partyKey = key;

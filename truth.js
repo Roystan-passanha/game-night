@@ -32,6 +32,7 @@ Room.init({
       default: return false;
     }
   },
+  turn() { return G.picked && (G.phase === "choose" || G.phase === "doing") ? G.picked : null; }, turnKey() { return G.spinId; }, turnHint() { return "Truth or dare?"; },
   render() {
     const mine = me === G.picked || isHost;
     if (G.phase === "spin" || G.phase === "choose") {

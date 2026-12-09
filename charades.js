@@ -61,6 +61,7 @@ Room.init({
   timed() { return G.phase === "act"; },
   standings() { return G.mode === "teams" && G.teams.length ? G.teams.map(t => [t.name, t.score]).sort((a, b) => b[1] - a[1]) : playerStandings(); },
   hideLive() { return G.phase === "teams"; },
+  turn() { return G.actor && (G.phase === "reveal" || G.phase === "act") ? G.actor : null; }, turnKey() { return G.turn; }, turnHint() { return "You are acting"; },
   liveNote() { return "turn " + (G.turn + 1); },
   apply(a, host) {
     const priv = host || a.from === G.actor;
