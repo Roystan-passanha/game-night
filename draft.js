@@ -1,6 +1,12 @@
 /* Draft. Everyone builds a team from one shared pool, by taking turns (snake order) or by bidding dollars in an auction.
    The judge is built in: every pick has a hidden rating, and a team loses points for each role it leaves empty. */
 const BUDGET = 20, TURN_SECS = 20;
+let dPop = "";
+function lotPop(name, role, n) {          // each new item pops up in the middle of the screen before bidding starts
+  let o = $("#lotPop"); if (!o) { o = el("div"); o.id = "lotPop"; document.body.appendChild(o); }
+  o.innerHTML = ""; const c = el("div", "popcard"); c.appendChild(el("small", "", "On the block · item " + String(n).padStart(2, "0"))); c.appendChild(el("b", "", name)); c.appendChild(el("span", "", role + " · bids start at $1")); o.appendChild(c);
+  o.classList.remove("on"); void o.offsetWidth; o.classList.add("on"); sfx("phase"); buzz(30); clearTimeout(lotPop.t); lotPop.t = setTimeout(() => o.classList.remove("on"), 1700);
+}
 let ITEMS = [], itemsKey = "", dSel = -1, dRole = "ALL", dLot = "", dAmt = 1;
 const pool = () => DRAFT_POOLS[G.pool];
 function items() { if (itemsKey !== G.pool) { ITEMS = draftItems(G.pool); itemsKey = G.pool; } return ITEMS; }
@@ -82,7 +88,7 @@ function startDraft() {
 Room.init({
   id: "draft", title: "Draft 🏆", sub: "Build the best team from one shared pool. Take turns picking, or bid for each one. A built-in judge names the winner.",
   allowNoPhone: false, chat: true, react: true, settings: ["pool", "style", "size"],
-  defaults: { pool: "football", voted: [], style: "turns", size: 5, squads: {}, taken: {}, paid: {}, coins: {}, order: [], pickN: 0, lotN: 0, note: "", up: null, lot: null, verdict: null, lastPick: null, round: 0, endAt: 0, paused: false, remaining: 0 },
+  defaults: { pool: "football", voted: [], style: "bid", size: 4, squads: {}, taken: {}, paid: {}, coins: {}, order: [], pickN: 0, lotN: 0, note: "", up: null, lot: null, verdict: null, lastPick: null, round: 0, endAt: 0, paused: false, remaining: 0 },
   canStart() { const most = Math.floor(draftItems(G.pool).length / G.size); return need(2) || (G.players.length > most ? "This pool only has enough for " + most + " players at " + G.size + " picks each. Pick a smaller team." : null); },
   begin() { G.round = 0; startDraft(); },
   onJoin(name) { if (G.phase !== "lobby" && G.phase !== "end" && !G.squads[name]) { G.squads[name] = []; G.coins[name] = BUDGET; if (!G.order.includes(name)) G.order.push(name); } },
@@ -172,6 +178,7 @@ Room.init({
       $("#lotCard").classList.toggle("lead", lead); $("#lotCard").classList.toggle("mine", mine);
       const who = $("#lotWho"); who.innerHTML = "";
       G.order.forEach(p => { const st = p === lot.by ? "top bid" : lot.in.includes(p) ? (p === G.up ? "deciding" : "still in") : lot.passed.includes(p) ? "passed" : "full"; who.appendChild(el("span", "chip " + (st === "passed" || st === "full" ? "todo" : "done") + (p === G.up ? " up" : ""), p + " · " + st)); });
+      if (dPop !== G.round + "." + lot.n) { dPop = G.round + "." + lot.n; lotPop(x.n, P.roles[x.r][0], lot.n); }
       const key = lot.n + "." + lot.bid; if (dLot !== key) { if (dLot.split(".")[0] === String(lot.n) && !lead) { sfx("move"); buzz(20); } dLot = key; dAmt = lot.bid + 1; }
       dAmt = Math.max(lot.bid + 1, Math.min(cap, dAmt));
       $("#bidBox").style.display = mine ? "" : "none";

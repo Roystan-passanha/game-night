@@ -453,3 +453,11 @@ body.leaving .wrap{opacity:0;transform:scale(.97);filter:blur(6px);transition:op
 .bidbtns button{min-height:56px}
 .chip.up{outline:2px solid #f4f4f5;outline-offset:1px}
 @media(min-width:760px){#dAll{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}}
+#lotPop{position:fixed;inset:0;z-index:75;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);pointer-events:none}
+#lotPop.on{display:flex;animation:popfade 1.7s both}
+.popcard{display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center;animation:popin .5s cubic-bezier(.2,1.4,.4,1) both}
+.popcard small{letter-spacing:.2em;text-transform:uppercase;color:#e7c27a;font-size:.8rem}
+.popcard b{font-family:"Inter Tight",Inter,sans-serif;font-size:clamp(2.4rem,12vw,5rem);font-weight:600;letter-spacing:-.04em;line-height:1}
+.popcard span{color:var(--muted)}
+@keyframes popin{from{transform:scale(.6);opacity:0}}
+@keyframes popfade{0%,82%{opacity:1}100%{opacity:0}}
