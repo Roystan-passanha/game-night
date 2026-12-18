@@ -381,3 +381,31 @@ body.leaving .wrap{opacity:0;transform:scale(.97);filter:blur(6px);transition:op
 .pwmid{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
 .pwmid b{font-size:1.15rem;font-weight:600;letter-spacing:.02em;width:100%}
 .pwmid small{color:var(--muted);font-size:.78rem;width:100%;margin-top:-4px}
+
+/* home: with friends or on my own */
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px}
+.mode{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;min-height:78px;padding:14px 16px;border-radius:14px;background:var(--card);color:var(--text);border:1.5px solid var(--line);box-shadow:var(--glass-hi)}
+.mode b{font-size:1.05rem;font-weight:500;letter-spacing:-.02em}
+.mode small{color:var(--muted);font-size:.8rem;line-height:1.25;font-weight:300}
+.mode.on{background:#f4f4f5;color:#0b0b0d;border-color:#f4f4f5}
+.mode.on b::before{content:"✓ "}
+.mode.on small{color:#55555d}
+
+/* how to play */
+#howBtn{margin-left:auto;margin-right:8px;min-height:0;height:32px;min-width:36px;padding:0 10px;border-radius:8px;background:transparent;border:1px solid var(--line);box-shadow:none;font-size:.82rem;color:var(--text)}
+#howBtn.new{background:#f4f4f5;color:#0b0b0d;border-color:#f4f4f5;font-weight:500}
+#howBtn+#muteBtn{margin-left:0}
+#how{position:fixed;inset:0;z-index:80;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:16px}
+#how.on{display:flex}
+.howcard{width:100%;max-width:520px;max-height:86vh;overflow:auto;padding:22px 20px calc(20px + env(safe-area-inset-bottom));border-radius:18px;background:#17171b;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.6);animation:howup .35s cubic-bezier(.2,1.1,.3,1)}
+@keyframes howup{from{transform:translateY(30px);opacity:0}}
+.howcard h2{margin:4px 0 12px}
+.howtext{font-size:1.15rem;line-height:1.45;min-height:5.8em;margin:0 0 10px;max-width:38ch}
+.howlist{margin:0 0 14px;padding-left:20px;line-height:1.45;max-width:46ch}
+.howlist li{margin-bottom:8px}
+.howdots{display:flex;gap:6px;margin-bottom:16px}
+.howdots i{width:22px;height:4px;border-radius:2px;background:rgba(255,255,255,.18)}
+.howdots i.on{background:#f4f4f5}
+.howcard .row{display:grid;grid-template-columns:1fr 2fr;gap:10px}
+.howall{width:100%;margin-top:10px;min-height:44px;background:transparent;box-shadow:none;border:0;color:var(--muted);font-size:.88rem;text-decoration:underline}
+.top{gap:6px}.top>*{white-space:nowrap}#topInfo{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:.82rem}#muteBtn{margin-right:0}#howBtn{margin-right:0}

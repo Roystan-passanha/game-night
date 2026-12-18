@@ -2,6 +2,8 @@
    Two teams: both clue givers see the same word and the teams take turns, so a wrong guess helps the other side.
    One team: everyone else guesses. Fewer clues used means more points. */
 const PW_WORDS = "anchor,apple,arrow,baby,balloon,banana,bank,beach,beard,bed,bee,bell,bicycle,bird,blanket,boat,bone,book,bottle,bread,bridge,broom,bubble,bucket,butter,butterfly,button,cake,camel,camera,candle,carpet,castle,chain,chair,cheese,chicken,chimney,church,circus,clock,cloud,coconut,coffee,comb,cookie,cricket,crown,curtain,dentist,desert,diamond,doctor,dolphin,donkey,dragon,dream,drum,eagle,egg,elephant,engine,envelope,farmer,feather,fence,finger,fire,flag,flower,forest,fountain,fridge,frog,garden,ghost,giraffe,glove,goat,gold,grape,guitar,hammer,helmet,honey,horse,hospital,ice,island,jacket,jungle,kangaroo,key,king,kitchen,kite,knife,ladder,lamp,laptop,lemon,library,lion,lock,magnet,mango,market,medal,mirror,money,monkey,moon,mosquito,mountain,mouse,museum,mushroom,necklace,needle,nest,nurse,ocean,onion,orange,owl,palace,pancake,parrot,passport,peacock,pencil,penguin,pepper,piano,pillow,pilot,pirate,pizza,planet,pocket,police,potato,prison,pumpkin,puppet,pyramid,queen,rabbit,radio,rain,rainbow,river,robot,rocket,roof,rope,salt,sandwich,school,scissors,shadow,shark,sheep,ship,shoe,shower,singer,skeleton,snake,snow,soap,soldier,spider,spoon,stadium,star,station,storm,sugar,suitcase,sun,swing,sword,taxi,teacher,temple,tent,thunder,ticket,tiger,toilet,tomato,tooth,tower,tractor,traffic,train,treasure,tree,trumpet,tunnel,turtle,umbrella,uniform,village,violin,volcano,waiter,wallet,watch,waterfall,wedding,whale,wheel,whistle,window,winter,wizard,wolf,zebra,zoo".split(",");
+const PW_HARD = "alibi,algorithm,ambition,ancestor,anxiety,applause,archive,auction,avalanche,bankrupt,betrayal,blackmail,boycott,bribe,budget,camouflage,ceasefire,census,chaos,charity,climate,coincidence,compromise,conscience,conspiracy,contract,courage,curfew,curiosity,deadline,debate,democracy,destiny,dictator,dilemma,diplomat,disguise,drought,eclipse,economy,ego,election,embargo,empathy,envy,equator,evidence,evolution,exile,famine,fiction,forgery,freedom,friction,galaxy,generation,gossip,gravity,grudge,guilt,habit,harvest,heritage,horizon,hostage,hypnosis,illusion,immunity,inflation,inheritance,instinct,insurance,irony,jealousy,justice,karma,legacy,legend,loophole,loyalty,luck,luxury,memory,migration,miracle,monopoly,mortgage,motive,mutiny,myth,nightmare,nostalgia,oath,orbit,oxygen,paradox,parole,patience,pension,phobia,plagiarism,poverty,prejudice,privacy,promise,propaganda,prophecy,protest,puberty,quarantine,ransom,rebellion,recession,refugee,regret,reputation,revenge,rhythm,riot,ritual,rivalry,rumour,sabotage,sarcasm,scandal,secret,sequel,shortcut,silence,smuggler,strategy,superstition,surrender,suspense,sympathy,talent,temptation,tradition,traitor,treaty,truce,tsunami,vaccine,vacuum,verdict,veto,victory,virus,vote,warranty,wisdom,witness".split(",");
+const pwPool = () => (G.level === "hard" ? PW_HARD : G.level === "mixed" ? PW_WORDS.concat(PW_HARD) : PW_WORDS);
 const PW_TEAMS = [{ name: "Team Red", cls: "red", color: "#ff6b6b" }, { name: "Team Blue", cls: "blue", color: "#6bb8ff" }];
 const pwNorm = s => String(s || "").toLowerCase().replace(/[^a-z]/g, "");
 const maxClues = () => (G.mode === "teams" ? 6 : 5);
@@ -14,7 +16,7 @@ function pwMakeTeams() {
 }
 function pwNewWord() {
   H.usedPw = H.usedPw || []; H.gi = H.gi || [0, 0];
-  let fresh = PW_WORDS.filter(w => !H.usedPw.includes(w)); if (!fresh.length) { H.usedPw = []; fresh = PW_WORDS; }
+  const all = pwPool(); let fresh = all.filter(w => !H.usedPw.includes(w)); if (!fresh.length) { H.usedPw = []; fresh = all; }
   G.word = pick(fresh); H.usedPw.push(G.word);
   G.n = (G.n || 0) + 1; G.clues = []; G.res = null;
   G.givers = G.teams.map((t, i) => t.members[H.gi[i]++ % t.members.length]);
@@ -40,8 +42,8 @@ function pwEnd(ok, by) {
 
 Room.init({
   id: "password", title: "Guess the Password 🔑", sub: "You see a secret word. Give your team mate a clue of one word only. Fewer clues, more points.",
-  allowNoPhone: false, chat: true, react: true, settings: ["mode", "words"],
-  defaults: { mode: "coop", words: 10, teams: [], n: 0, word: null, clues: [], givers: [], side: 0, left: [], res: null },
+  allowNoPhone: false, chat: true, react: true, settings: ["mode", "level", "words"],
+  defaults: { mode: "coop", level: "easy", words: 10, teams: [], n: 0, word: null, clues: [], givers: [], side: 0, left: [], res: null },
   canStart() { return G.mode === "teams" ? need(4, "two per team") : need(2); },
   begin() { G.n = 0; H.gi = [0, 0]; pwMakeTeams(); if (G.mode === "teams") G.phase = "teams"; else pwNewWord(); },
   onJoin(name) {

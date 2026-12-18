@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=24">
+<link rel="stylesheet" href="style.css?v=25">
 </head>
 <body>
 <div class="wrap">
@@ -32,7 +32,12 @@
     <p class="err" id="hubErr" style="margin-bottom:0"></p>
   </div>
 
-  <div class="label section-label">Pick a game to host</div>
+  <div class="label section-label" id="modeLabel">How are you playing?</div>
+  <div class="modes" role="tablist">
+    <button class="mode" data-m="multi" role="tab"><b>With friends</b><small>Everyone joins on their own phone</small></button>
+    <button class="mode" data-m="solo" role="tab"><b>On my own</b><small>Games you can play alone</small></button>
+  </div>
+  <div class="label section-label" id="pickLabel">Pick a game to host</div>
   <div class="games">
     <a class="card game" href="charades.html">
       <div class="tile">🎬</div>
@@ -59,7 +64,7 @@
       <div><h3>Sketch &amp; Guess</h3><p>One player draws on their phone, everyone else types guesses live.</p></div>
       <span class="go">→</span>
     </a>
-    <a class="card game" href="chess.html">
+    <a class="card game" data-solo="Play the bot at six levels on a 3D board you can turn." data-multi="A 3D board you can turn. Play the bot at six levels, or someone in your room." href="chess.html">
       <div class="tile">♟️</div>
       <div><h3>Chess</h3><p>A 3D board you can turn. Play the bot at six levels, or someone in your room.</p></div>
       <span class="go">→</span>
@@ -69,12 +74,12 @@
       <div><h3>Guess the Password</h3><p>You see a secret word. Your team mate guesses it from one-word clues.</p></div>
       <span class="go">→</span>
     </a>
-    <a class="card game" href="puzzles.html">
+    <a class="card game" data-solo="Word guess, sudoku and sliding tiles, at your own pace." data-multi="Word guess, sudoku, sliding tiles, memory match. Alone, or race the room." href="puzzles.html">
       <div class="tile">🧩</div>
       <div><h3>Puzzles</h3><p>Word guess, sudoku, sliding tiles, memory match. Alone, or race the room.</p></div>
       <span class="go">→</span>
     </a>
-    <a class="card game" href="trivia.html">
+    <a class="card game" data-solo="Pick a category and beat your own score." data-multi="Pick a category. Play solo, against friends, or as two teams." href="trivia.html">
       <div class="tile">🧠</div>
       <div><h3>Trivia</h3><p>Pick a category. Play solo, against friends, or as two teams.</p></div>
       <span class="go">→</span>
@@ -92,10 +97,10 @@
   </div>
   <p class="foot">Built by Roystan Passanha</p>
 </div>
-<script src="facets.js?v=24"></script>
+<script src="facets.js?v=25"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-<script src="net.js?v=24"></script>
-<script src="hero3d.js?v=24"></script>
+<script src="net.js?v=25"></script>
+<script src="hero3d.js?v=25"></script>
 <script>
 const PAGES = { charades: "charades.html", mafia: "mafia.html", imposter: "imposter.html", truth: "truth.html", sketch: "sketch.html", heads: "heads.html", trivia: "trivia.html", chess: "chess.html", puzzles: "puzzles.html", password: "password.html" };
 const PAGES_OK = p => Object.values(PAGES).includes(p);
@@ -123,6 +128,20 @@ if (window.gsap) {
   gsap.from(".nav", { y: -20, opacity: 0, duration: 0.6, ease: "power3.out" });
   gsap.from(".badge, .hero h1, .hero p, .joinbar", { y: 26, opacity: 0, filter: "blur(10px)", duration: 0.8, ease: "power3.out", stagger: 0.09, delay: 0.15, clearProps: "all" });
 }
+// one more step before the list: playing with friends, or alone
+function setMode(m) {
+  try { localStorage.setItem("gn_mode", m); } catch (e) {}
+  document.querySelectorAll(".mode").forEach(b => { const on = b.dataset.m === m; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
+  document.querySelectorAll(".games .game").forEach(c => {
+    const solo = c.dataset.solo; c.style.display = m === "solo" && !solo ? "none" : "";
+    if (solo) { c.querySelector("p").textContent = m === "solo" ? solo : c.dataset.multi; const u = new URL(c.href); if (m === "solo") u.searchParams.set("solo", "1"); else u.searchParams.delete("solo"); c.href = u.pathname.split("/").pop() + u.search; }
+    c.classList.remove("pre");
+  });
+  document.getElementById("pickLabel").textContent = m === "solo" ? "Pick a game to play alone" : "Pick a game to host";
+}
+document.querySelectorAll(".mode").forEach(b => b.onclick = () => setMode(b.dataset.m));
+let startMode = "multi"; try { startMode = localStorage.getItem("gn_mode") === "solo" ? "solo" : "multi"; } catch (e) {}
+setMode(startMode);
 // cards rise in as you scroll to them, lean toward your finger, and the page fades out when you pick one
 const cards = [...document.querySelectorAll(".games .game")];
 if (window.IntersectionObserver && !matchMedia("(prefers-reduced-motion: reduce)").matches) {

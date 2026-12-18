@@ -124,6 +124,7 @@ const CHAT_HTML = `
 const Room = {
   init(game) {
     GAME = game;
+    setTimeout(howInit, 0);
     const wrap = $(".wrap");
     $(".top").insertAdjacentHTML("afterend", HOME_HTML);
     wrap.insertAdjacentHTML("beforeend", END_HTML);
@@ -199,7 +200,7 @@ const Room = {
     }, 250);
   }
 };
-const MAIN_BTNS = ["createBtn", "joinBtn", "startBtn", "teamsGo", "spinBtn", "startTimer", "gotIt", "nextTurn", "again", "secretBtn", "nextRound", "didIt", "roleBtn", "nextNight", "playAgain", "goBtn", "nextUp", "nextQ", "rematch"];
+const MAIN_BTNS = ["createBtn", "joinBtn", "startBtn", "teamsGo", "spinBtn", "startTimer", "gotIt", "nextTurn", "again", "secretBtn", "nextRound", "didIt", "roleBtn", "nextNight", "playAgain", "goBtn", "nextUp", "nextQ", "rematch", "lockBtn"];
 const need = (min, extra) => { const n = min - G.players.length; return n > 0 ? "Add " + n + " more player" + (n > 1 ? "s" : "") + " to start. This game needs at least " + min + (extra ? ", " + extra : "") + "." : null; };
 function twoTap(btn, warn, go) {       // destructive buttons ask for a second tap
   let armed = null; const label = btn.textContent;
@@ -451,6 +452,45 @@ function banner(text, sub) {
   b.onclick = () => { muted = !muted; try { localStorage.setItem("gn_mute", muted ? "1" : "0"); } catch (e) {} paint(); toast(muted ? "Sound and vibration off" : "Sound and vibration on"); };
   paint(); top.insertBefore(b, top.lastElementChild);
 })();
+/* ---------- how to play: the ? button in the top bar opens the rules for this game ---------- */
+const HOWTO = {
+  charades: ["The wheel picks who acts. Only that player sees the movie.", "Act it out. No talking, no lip sync, no pointing at things in the room.", "The others shout guesses before the timer ends.", "Small group: the actor and the first to guess get a point each. Two teams: your own team guesses and the team gets the point."],
+  mafia: ["Everyone gets a secret role on their own phone: Mafia, Doctor, Detective or Villager.", "At night everyone closes their eyes. Mafia pick someone to kill, the Doctor picks someone to protect, the Detective checks one player.", "In the morning the phones say who died, or that the Doctor saved them.", "By day, talk it over and vote one player out. The role is shown when they leave.", "Villagers win when all Mafia are out. Mafia win when they match the villagers in number."],
+  imposter: ["Everyone gets the same secret word, except the imposter who only gets the category.", "Go round the group. Each player says one word linked to the secret word.", "The imposter bluffs and tries to work out the word.", "Everyone votes for who they think the imposter is. Catch them and everyone else gets a point. Miss and the imposter gets 2."],
+  truth: ["Spin the wheel. It picks one player.", "That player picks truth or dare and gets a prompt.", "Answer the truth or do the dare for a point. They can swap the prompt once if it does not suit the group.", "Skip it and nobody scores. Then spin again."],
+  sketch: ["One player is the artist. They pick one of three words and draw it on their phone.", "Everyone else sees the drawing live and types guesses.", "The faster you guess, the more points. The artist gets a point for every player who gets it.", "No letters or numbers in the drawing. Everyone draws once per round."],
+  heads: ["Hold the phone on your forehead with the screen facing your friends.", "They give clues for the word on screen without saying the word.", "Tilt the phone down when you get it right, tilt up to pass.", "Get as many as you can before the timer ends. Then the next player goes."],
+  trivia: ["Pick a category, how many questions and the time per question.", "Tap an answer. You can change it as often as you like until you tap Lock in, or until time runs out.", "Solo: a right answer is 1 point, and the first right answer locked in gets 2.", "Two teams: a team scores when at least half of it is right."],
+  chess: ["Tap a piece, then tap where it goes. Legal squares light up.", "Play the bot at six levels, or pick someone in your room.", "Drag to turn the 3D board, pinch to zoom, or switch to the flat board.", "If the other player leaves you can carry on against the bot. You can resign or ask for a rematch at any time."],
+  puzzles: ["Pick a puzzle and a level. In a room everyone gets the same puzzle.", "Word guess: 6 tries at a 5-letter word. Green is the right spot, yellow is in the word but elsewhere.", "Sudoku: every row, column and box needs 1 to 9. Sliding tiles: put the numbers in order.", "Those three are a race: first to finish gets 3 points, then 2, then 1.", "Memory match: take turns flipping two cards. A pair scores a point and you go again."],
+  password: ["One player sees the secret password. Their team mates do not.", "The clue giver types a clue of one word only. It can't contain the password.", "Each team mate gets one guess per clue. A wrong guess means another clue, worth one point less.", "One team: giver and guesser both score. Two teams: both givers see the word and the teams take turns, so a wrong guess helps the other side.", "No acting, no pointing and no extra hints out loud."]
+};
+function howInit() {
+  const top = document.querySelector(".top"), steps = HOWTO[GAME && GAME.id]; if (!top || !steps) return;
+  let seen = false; try { seen = localStorage.getItem("gn_how_" + GAME.id) === "1"; } catch (e) {}
+  const b = el("button", seen ? "" : "new", seen ? "?" : "? How to play"); b.id = "howBtn"; b.type = "button"; b.setAttribute("aria-label", "How to play " + GAME.title);
+  const ov = el("div"); ov.id = "how"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
+  const card = el("div", "howcard"), prog = el("div", "label"), title = el("h2", "", "How to play"), body = el("p", "howtext"), dots = el("div", "howdots");
+  const row = el("div", "row"), back = el("button", "btn-ghost", "Back"), next = el("button", "", "Next"), all = el("button", "howall", "Show all the rules"), list = el("ol", "howlist");
+  steps.forEach(s => { dots.appendChild(el("i")); list.appendChild(el("li", "", s)); });
+  row.appendChild(back); row.appendChild(next); [prog, title, body, list, dots, row, all].forEach(x => card.appendChild(x)); ov.appendChild(card); document.body.appendChild(ov);
+  let i = 0, full = false;
+  function paint() {
+    prog.textContent = full ? GAME.title : "Step " + (i + 1) + " of " + steps.length; body.textContent = steps[i];
+    body.style.display = dots.style.display = full ? "none" : ""; list.style.display = full ? "" : "none";
+    [...dots.children].forEach((d, k) => d.className = k === i ? "on" : "");
+    back.style.visibility = !full && i > 0 ? "visible" : "hidden"; next.textContent = full || i === steps.length - 1 ? "Got it" : "Next";
+    all.textContent = full ? "Show one step at a time" : "Show all the rules";
+  }
+  function close() { ov.classList.remove("on"); try { localStorage.setItem("gn_how_" + GAME.id, "1"); } catch (e) {} b.textContent = "?"; b.className = ""; }
+  b.onclick = () => { i = 0; full = false; paint(); ov.classList.add("on"); };
+  next.onclick = () => { if (full || i === steps.length - 1) close(); else { i++; paint(); } };
+  back.onclick = () => { if (i > 0) { i--; paint(); } };
+  all.onclick = () => { full = !full; paint(); };
+  ov.addEventListener("click", e => { if (e.target === ov) close(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && ov.classList.contains("on")) close(); });
+  top.insertBefore(b, top.lastElementChild);
+}
 let feelTurn = null, feelPhase = null;
 function feel() {
   let bar = $("#turnBar");

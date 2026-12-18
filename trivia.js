@@ -32,7 +32,7 @@ function nextQ() {
   if (G.qn >= G.count || !H.deck.length) { G.phase = "end"; return; }
   const item = H.deck.shift(), opts = shuffle(item.q.slice(1));
   H.key = opts.indexOf(item.q[1]); H.ans = {}; H.first = null;
-  G.q = { t: item.q[0], o: opts, c: item.c, f: item.f || "" }; G.qn++; G.answered = []; G.ans = null; G.picks = null; G.gain = null;
+  G.q = { t: item.q[0], o: opts, c: item.c, f: item.f || "" }; G.qn++; G.answered = []; G.locked = []; G.ans = null; G.picks = null; G.gain = null;
   G.paused = false; G.endAt = Date.now() + G.secs * 1000; G.phase = "q";
 }
 function reveal() {
@@ -49,7 +49,7 @@ function reveal() {
 Room.init({
   id: "trivia", title: "Trivia 🧠", sub: "Pick a category and answer on your own phone. Play alone, against friends, or as two teams.",
   allowNoPhone: false, settings: ["cat", "mode", "count", "secs"],
-  defaults: { cat: "mixed", mode: "solo", count: 8, secs: 15, teams: [], qn: 0, q: null, answered: [], ans: null, picks: null, gain: null, endAt: 0, paused: false, remaining: 0 },
+  defaults: { cat: "mixed", mode: "solo", count: 8, secs: 15, teams: [], qn: 0, q: null, answered: [], locked: [], ans: null, picks: null, gain: null, endAt: 0, paused: false, remaining: 0 },
   canStart() { return G.mode === "teams" ? need(2, "or switch to Solo") : null; },
   begin() {
     const all = poolFor(G.cat);
@@ -68,10 +68,14 @@ Room.init({
   apply(a, host) {
     switch (a.a) {
       case "pick":
-        if (G.phase !== "q" || !G.players.includes(a.from) || H.ans[a.from] != null || !(a.i >= 0 && a.i < 4)) return false;
-        H.ans[a.from] = a.i; G.answered = Object.keys(H.ans);
-        if (a.i === H.key && !H.first) H.first = a.from;
-        if (G.answered.length >= G.players.length) reveal();
+        if (G.phase !== "q" || !G.players.includes(a.from) || G.locked.includes(a.from) || !(a.i >= 0 && a.i < 4)) return false;
+        H.ans[a.from] = a.i; G.answered = Object.keys(H.ans);        // can be changed until it is locked or time runs out
+        break;
+      case "lock":
+        if (G.phase !== "q" || H.ans[a.from] == null || G.locked.includes(a.from)) return false;
+        G.locked.push(a.from);
+        if (H.ans[a.from] === H.key && !H.first) H.first = a.from;       // fastest is the first right answer to be locked
+        if (G.players.every(p => G.locked.includes(p))) reveal();
         break;
       case "timeout": if (host && G.phase === "q") reveal(); else return false; break;
       case "next": if (G.phase === "reveal") nextQ(); else return false; break;
@@ -88,7 +92,7 @@ Room.init({
   },
   render() {
     if (myPickQ !== G.qn) { myPickQ = G.qn; myPick = null; }
-    const rev = G.phase === "reveal", mine = rev ? (G.picks[me] != null ? G.picks[me] : null) : myPick, locked = rev || mine != null || G.answered.includes(me);
+    const rev = G.phase === "reveal", mine = rev ? (G.picks[me] != null ? G.picks[me] : null) : myPick, locked = rev || (G.locked || []).includes(me);
     const tm = G.mode === "teams" ? G.teams[teamOf(me)] : null, tag = $("#qTag");
     tag.textContent = "Question " + G.qn + " of " + G.count + " · " + G.q.c + (tm ? " · " + tm.name : "");
     tag.style.background = tm ? tm.color : "#f4f4f5";
@@ -102,12 +106,14 @@ Room.init({
     });
     const who = $("#ansWho"); who.innerHTML = "";
     G.players.forEach(p => {
-      const done = G.answered.includes(p) || (p === me && mine != null), ok = rev && G.picks[p] === G.ans;
+      const done = (G.locked || []).includes(p), ok = rev && G.picks[p] === G.ans;
       who.appendChild(el("span", "chip " + (rev ? (ok ? "done" : "todo") : done ? "done" : "todo"), (rev ? (ok ? "✓ " : "✗ ") : done ? "✓ " : "… ") + p + (rev && G.gain[p] ? " +" + G.gain[p] : "")));
     });
     $("#qNote").textContent = rev ? (mine == null ? "You didn't answer." : mine === G.ans ? (G.gain[me] === 2 ? "Correct, and fastest! +2" : "Correct!") : "Wrong. It was " + G.q.o[G.ans] + ".")
       + (G.mode === "teams" ? " " + (Object.keys(G.gain).length ? Object.keys(G.gain).join(" and ") + " scored." : "No team scored.") : "")
-      : locked ? "Locked in. Waiting for the others." : G.mode === "teams" ? "A team scores when at least half of it is right." : "";
+      : locked ? "Locked in. Waiting for the others." : mine != null ? "You can still change your answer. Lock it in, or it counts when time runs out." : G.mode === "teams" ? "A team scores when at least half of it is right." : "Tap an answer. You can change it until you lock it in.";
+    $("#lockBtn").style.display = !rev && !locked ? "" : "none"; $("#lockBtn").disabled = mine == null;
+    $("#lockWhy").style.display = !rev && !locked && mine == null ? "" : "none";
     $("#nextQ").style.display = rev ? "" : "none";
     $("#nextQ").textContent = G.qn >= G.count ? "See final scores" : "Next question";
     if (rev) { $("#tbar").style.width = "0%"; $("#timer").textContent = "–"; party("tv" + G.qn, mine === G.ans); } else paintTimer(G.secs);
@@ -115,3 +121,4 @@ Room.init({
   }
 });
 $("#nextQ").onclick = () => send({ a: "next" });
+$("#lockBtn").onclick = () => { if (myPick != null) send({ a: "lock" }); };
