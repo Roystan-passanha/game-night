@@ -17,6 +17,7 @@ Live: https://roystan-passanha.github.io/game-night/
 - **Puzzles**: word guess, sudoku, sliding tiles and memory match in one game. The first three are a race on the same puzzle, memory match is turn by turn. `puzzles.js`.
 - **Guess the Password**: one player sees a word and gives one-word clues, team mates guess. One team or two teams taking turns on the same word. `password.js`.
 - **Draft**: build a team from a shared pool by snake draft or coin auction. A built-in judge scores hidden ratings and role balance. Pools are in `draftpools.js`, logic in `draft.js`.
+- **Who Is It?**: two-player deduction game with yes or no questions. Cartoon faces drawn in code, plus name-only decks of footballers, cricketers, singers and actors. `whois.js`.
 - Antakshari (planned)
 
 ## How it works
