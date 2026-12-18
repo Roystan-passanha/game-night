@@ -78,7 +78,7 @@ function botTurn() {                // host only: ask the worker for a move when
     setTimeout(() => { if (G && G.fen === fenNow && isHost) apply({ a: "move", from: BOT, f: mv.f, t: mv.t, pr: mv.pr, id: uid() }); }, Math.max(0, 650 - (Date.now() - t0)));
   };
   try {
-    if (!worker) { worker = new Worker("chess-engine.js?v=27"); worker.onerror = () => { worker = null; thinking = null; }; }
+    if (!worker) { worker = new Worker("chess-engine.js?v=28"); worker.onerror = () => { worker = null; thinking = null; }; }
     worker.onmessage = e => { if (e.data.id === fenNow) play(e.data.move); };
     worker.postMessage({ id: fenNow, fen: fenNow, level: G.level });
   } catch (e) { setTimeout(() => play(Chess.best(fenNow, G.level)), 50); }      // no worker support: think on the page
