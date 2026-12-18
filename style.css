@@ -487,3 +487,16 @@ body.leaving .wrap{opacity:0;transform:scale(.97);filter:blur(6px);transition:op
 .whorev{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.85rem;width:110px}
 .whorev svg{width:84px;height:auto}
 @media(min-width:760px){.whogrid{grid-template-columns:repeat(6,1fr)}}
+
+/* sea battle */
+.sbgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;padding:6px;border-radius:14px;background:rgba(63,143,224,.1);border:1px solid rgba(63,143,224,.35);max-width:440px;margin:0 auto}
+.sbc{aspect-ratio:1;min-height:0;min-width:0;padding:0;border-radius:4px;background:rgba(120,180,255,.1);border:0;box-shadow:none;color:#fff;font-size:min(4.2vw,1rem);line-height:1;display:grid;place-items:center}
+.sbc:disabled{opacity:1}
+.sbc.ship{background:#9aa3ad}
+.sbc.miss{background:rgba(255,255,255,.05);color:rgba(255,255,255,.55)}
+.sbc.hit{background:#e0503f}
+.sbc.sunk{background:#5b1f1a;color:#ff9c8f}
+.sbc.sel{outline:2px solid #f4f4f5;outline-offset:-2px;background:rgba(255,255,255,.35)}
+.sbc.last{animation:sbflash 1s ease-out}
+@keyframes sbflash{from{box-shadow:0 0 0 6px rgba(255,255,255,.7)}to{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+.sbgrid.small{max-width:230px;opacity:.95}

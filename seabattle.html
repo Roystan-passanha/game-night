@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08080a">
+<title>Sea Battle | Game Night</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=33">
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="index.html">← Games</a><span id="topInfo"></span></div>
+
+  <div id="gameSettings">
+    <div class="card"><div class="label">Play against</div>
+      <div class="row optrow" data-k="mode">
+        <button class="opt" data-v="friend">Someone in the room</button>
+        <button class="opt" data-v="bot">The bot</button>
+      </div>
+    </div>
+    <div class="card" id="oppCard" style="display:none"><div class="label">Your opponent</div><div class="row" id="oppRow"></div></div>
+    <div class="card"><div class="label">First to</div>
+      <div class="row optrow" data-k="target" data-num="1"><button class="opt" data-v="1">1 win</button><button class="opt" data-v="2">2 wins</button><button class="opt" data-v="3">3 wins</button></div>
+    </div>
+  </div>
+
+  <section id="s-sea" class="screen">
+    <div class="label" id="sbScore" style="margin:0 0 8px"></div>
+    <p class="sub" id="sbStatus" style="margin:0 0 12px;min-height:2.6em"></p>
+    <div id="sbFoeWrap">
+      <div class="label" id="sbFoeLabel"></div>
+      <div class="sbgrid" id="sbFoe"></div>
+      <p class="hint" id="sbLeft"></p>
+    </div>
+    <div id="sbMineWrap">
+      <div class="label" id="sbMineLabel" style="margin-top:14px">Your fleet</div>
+      <div class="sbgrid" id="sbMine"></div>
+    </div>
+    <button class="btn-big btn-ghost" id="sbShuffle" style="margin-top:12px">Shuffle my ships</button>
+    <button class="btn-big" id="sbGo">Fire</button>
+    <button class="btn-big" id="nextRound" style="display:none">Next battle</button>
+  </section>
+</div>
+<script src="facets.js?v=33"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="net.js?v=33"></script>
+<script src="room.js?v=33"></script>
+<script src="seabattle.js?v=33"></script>
+</body>
+</html>

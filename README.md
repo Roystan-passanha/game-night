@@ -18,6 +18,7 @@ Live: https://roystan-passanha.github.io/game-night/
 - **Guess the Password**: one player sees a word and gives one-word clues, team mates guess. One team or two teams taking turns on the same word. `password.js`.
 - **Draft**: build a team from a shared pool by snake draft or coin auction. A built-in judge scores hidden ratings and role balance. Pools are in `draftpools.js`, logic in `draft.js`.
 - **Who Is It?**: two-player deduction game with yes or no questions. Cartoon faces drawn in code, plus name-only decks of footballers, cricketers, singers and actors. `whois.js`.
+- **Sea Battle**: two-player ship hunt on a 10 by 10 grid, with a bot opponent. `seabattle.js`.
 - Antakshari (planned)
 
 ## How it works
