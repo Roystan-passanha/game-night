@@ -1,11 +1,11 @@
 /* Draft. Everyone builds a team from one shared pool, by taking turns (snake order) or by bidding dollars in an auction.
    The judge is built in: every pick has a hidden rating, and a team loses points for each role it leaves empty. */
-const BUDGET = 20, TURN_SECS = 20;
+const BUDGET = 20, TURN_SECS = 15;
 let dPop = "";
 function lotPop(name, role, n) {          // each new item pops up in the middle of the screen before bidding starts
   let o = $("#lotPop"); if (!o) { o = el("div"); o.id = "lotPop"; document.body.appendChild(o); }
   o.innerHTML = ""; const c = el("div", "popcard"); c.appendChild(el("small", "", "On the block · item " + String(n).padStart(2, "0"))); c.appendChild(el("b", "", name)); c.appendChild(el("span", "", role + " · bids start at $1")); o.appendChild(c);
-  o.classList.remove("on"); void o.offsetWidth; o.classList.add("on"); sfx("phase"); buzz(30); clearTimeout(lotPop.t); lotPop.t = setTimeout(() => o.classList.remove("on"), 1700);
+  o.classList.remove("on"); void o.offsetWidth; o.classList.add("on"); sfx("phase"); buzz(30); clearTimeout(lotPop.t); lotPop.t = setTimeout(() => o.classList.remove("on"), 1200);
 }
 let ITEMS = [], itemsKey = "", dSel = -1, dRole = "ALL", dLot = "", dAmt = 1;
 const pool = () => DRAFT_POOLS[G.pool];
@@ -75,7 +75,7 @@ function judge() {
     const dq = a.quality - b.quality, dc = a.career - b.career, dp = b.pen - a.pen, big = Math.max(dq, dc, dp), sport = kind === "football" || kind === "cricket";
     why = big === dp && dp > 0 ? "It came down to balance. " + b.p + " lost " + b.pen + " points with no " + b.missing.map(r => pool().roles[r][0].toLowerCase()).join(", no ") + "."
       : big === dc && sport ? "The careers settled it. " + a.p + "'s team has " + (kind === "football" ? "about " + a.goals + " goals from its attackers and " + a.tro + " major trophies, against " + b.goals + " and " + b.tro + " for " + b.p : a.tro + " ICC titles and the bigger run and wicket totals") + "."
-      : gap <= 5 ? "Only " + gap + " points in it. " + it[a.best].n + " made the difference." : a.p + " had the stronger " + pool().unit + "s from top to bottom.";
+      : gap <= 5 ? "Only " + gap + (gap === 1 ? " point" : " points") + " in it. " + it[a.best].n + " made the difference." : a.p + " had the stronger " + pool().unit + "s from top to bottom.";
   } else if (winners.length > 1) why = "Dead level on points. The judge can't split them.";
   G.verdict = { rows, winners, why, fav, voted: !!topV }; G.phase = "verdict"; G.up = null;
 }
@@ -88,7 +88,7 @@ function startDraft() {
 Room.init({
   id: "draft", title: "Draft 🏆", sub: "Build the best team from one shared pool. Take turns picking, or bid for each one. A built-in judge names the winner.",
   allowNoPhone: false, chat: true, react: true, settings: ["pool", "style", "size"],
-  defaults: { pool: "football", voted: [], style: "bid", size: 4, squads: {}, taken: {}, paid: {}, coins: {}, order: [], pickN: 0, lotN: 0, note: "", up: null, lot: null, verdict: null, lastPick: null, round: 0, endAt: 0, paused: false, remaining: 0 },
+  defaults: { pool: "footballnow", voted: [], style: "bid", size: 5, squads: {}, taken: {}, paid: {}, coins: {}, order: [], pickN: 0, lotN: 0, note: "", up: null, lot: null, verdict: null, lastPick: null, round: 0, endAt: 0, paused: false, remaining: 0 },
   canStart() { const most = Math.floor(draftItems(G.pool).length / G.size); return need(2) || (G.players.length > most ? "This pool only has enough for " + most + " players at " + G.size + " picks each. Pick a smaller team." : null); },
   begin() { G.round = 0; startDraft(); },
   onJoin(name) { if (G.phase !== "lobby" && G.phase !== "end" && !G.squads[name]) { G.squads[name] = []; G.coins[name] = BUDGET; if (!G.order.includes(name)) G.order.push(name); } },
@@ -180,10 +180,9 @@ Room.init({
       G.order.forEach(p => { const st = p === lot.by ? "top bid" : lot.in.includes(p) ? (p === G.up ? "deciding" : "still in") : lot.passed.includes(p) ? "passed" : "full"; who.appendChild(el("span", "chip " + (st === "passed" || st === "full" ? "todo" : "done") + (p === G.up ? " up" : ""), p + " · " + st)); });
       if (dPop !== G.round + "." + lot.n) { dPop = G.round + "." + lot.n; lotPop(x.n, P.roles[x.r][0], lot.n); }
       const key = lot.n + "." + lot.bid; if (dLot !== key) { if (dLot.split(".")[0] === String(lot.n) && !lead) { sfx("move"); buzz(20); } dLot = key; dAmt = lot.bid + 1; }
-      dAmt = Math.max(lot.bid + 1, Math.min(cap, dAmt));
       $("#bidBox").style.display = mine ? "" : "none";
-      if (mine) { $("#amtVal").textContent = "$" + dAmt; $("#amtDown").disabled = dAmt <= lot.bid + 1; $("#amtUp").disabled = dAmt >= cap; $("#amtMax").disabled = dAmt >= cap; $("#bidBtn").textContent = "Bid $" + dAmt; }
-      $("#bidWhy").textContent = mine ? "You have $" + G.coins[me] + " and " + slotsLeft(me) + " empty " + (slotsLeft(me) === 1 ? "slot" : "slots") + ", so the most you can bid is $" + cap + "."
+      if (mine) { $("#bidBtn").textContent = "$" + (lot.bid + 1); $("#passBtn").textContent = lot.by ? lot.by + " can have " + (P.unit === "player" ? "him" : "it") : "No bid"; }
+      $("#bidWhy").textContent = mine ? "One tap raises the bid by $1. You have $" + G.coins[me] + " and can go up to $" + cap + "."
         : full ? "Your team is full. You are watching." : lead ? "You hold the top bid. It is yours if the others pass." : out ? (cap <= lot.bid ? "You are out: you can't go above $" + cap + " on this one." : "You passed on this one.") : "Waiting for " + G.up + " to bid or pass.";
     }
     // status
@@ -216,10 +215,7 @@ Room.init({
   }
 });
 $("#draftGo").onclick = () => { if (dSel < 0) return; send({ a: "pick", i: dSel }); dSel = -1; };
-$("#amtDown").onclick = () => { dAmt--; render(); };
-$("#amtUp").onclick = () => { dAmt++; render(); };
-$("#amtMax").onclick = () => { dAmt = maxBid(me); render(); };
-$("#bidBtn").onclick = () => send({ a: "bid", amt: dAmt });
+$("#bidBtn").onclick = () => { if (G.lot) send({ a: "bid", amt: G.lot.bid + 1 }); };
 $("#passBtn").onclick = () => send({ a: "pass" });
 twoTap($("#dSkip"), "Tap again to skip this item for everyone", () => send({ a: "skiplot" }));
 $("#nextRound").onclick = () => send({ a: "newround" });

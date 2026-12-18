@@ -461,3 +461,7 @@ body.leaving .wrap{opacity:0;transform:scale(.97);filter:blur(6px);transition:op
 .popcard span{color:var(--muted)}
 @keyframes popin{from{transform:scale(.6);opacity:0}}
 @keyframes popfade{0%,82%{opacity:1}100%{opacity:0}}
+.bidbtns{grid-template-columns:1fr 1fr}
+.bidbtns #bidBtn{min-height:84px;font-family:"Inter Tight",Inter,sans-serif;font-size:2.6rem;font-weight:600;letter-spacing:-.03em}
+.bidbtns #passBtn{min-height:84px;font-size:.95rem;line-height:1.2}
+#lotPop.on{animation-duration:1.2s}
