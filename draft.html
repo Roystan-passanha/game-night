@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08080a">
+<title>Draft | Game Night</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=26">
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="index.html">← Games</a><span id="topInfo"></span></div>
+
+  <div id="gameSettings">
+    <div class="card"><div class="label">Pool</div>
+      <div class="row optrow" data-k="pool">
+        <button class="opt" data-v="cricket">Cricket legends<small>60 players</small></button>
+        <button class="opt" data-v="football">Football legends<small>58 players</small></button>
+        <button class="opt" data-v="films">Bollywood movie night<small>60 films</small></button>
+      </div>
+    </div>
+    <div class="card"><div class="label">How you pick</div>
+      <div class="row optrow" data-k="style">
+        <button class="opt" data-v="turns">Take turns<small>Snake order: 1 2 3, then 3 2 1</small></button>
+        <button class="opt" data-v="bid">Auction<small>100 coins each. Highest bid wins</small></button>
+      </div>
+    </div>
+    <div class="card"><div class="label">Picks per team</div>
+      <div class="row optrow" data-k="size" data-num="1"><button class="opt" data-v="4">4</button><button class="opt" data-v="5">5</button><button class="opt" data-v="6">6</button></div>
+      <p class="hint">The judge adds up hidden ratings and takes 6 points off for each role a team leaves empty.</p>
+    </div>
+  </div>
+
+  <section id="s-draft" class="screen">
+    <div id="dPlay">
+      <div class="label" id="dTag" style="margin:0 0 10px"></div>
+      <div class="card lot" id="lotCard" style="display:none">
+        <div class="lothead"><div><div class="label" style="margin:0" id="lotRole"></div><div class="lotname" id="lotName"></div></div><div class="timer-pill" id="lotTime">12</div></div>
+        <div class="lotbid"><b id="lotBid">1</b><span>coins · <span id="lotBy"></span></span></div>
+        <div class="row" id="bidRow"></div>
+        <p class="sub" id="bidWhy" style="margin:10px 0 0"></p>
+      </div>
+      <p class="sub center" id="dStatus" style="margin:6px auto 12px;min-height:1.4em"></p>
+      <div class="label">Your team</div>
+      <div class="order" id="dMine" style="justify-content:flex-start"></div>
+      <p class="hint" id="dMineNote" style="margin-top:-6px"></p>
+      <div class="label" style="margin-top:16px">The pool</div>
+      <div class="row dtabs" id="dTabs"></div>
+      <div id="dPool"></div>
+      <p class="hint" id="dPoolNote"></p>
+      <div class="label" style="margin-top:16px">Everyone's picks</div>
+      <div id="dAll"></div>
+      <button class="btn-big" id="draftGo">Draft</button>
+      <button class="btn-big btn-ghost danger-gap host-only" id="dAuto">Pick for them</button>
+    </div>
+    <div id="dVerdict" style="display:none">
+      <div class="label">The judge's verdict</div>
+      <h1 id="vTitle" style="margin:0 0 6px"></h1>
+      <p class="sub" id="vWhy"></p>
+      <div id="vRows"></div>
+      <p class="sub center" id="vWait"></p>
+      <button class="btn-big" id="nextRound">Draft again</button>
+    </div>
+  </section>
+</div>
+<script src="facets.js?v=26"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="net.js?v=26"></script>
+<script src="draftpools.js?v=26"></script>
+<script src="room.js?v=26"></script>
+<script src="draft.js?v=26"></script>
+</body>
+</html>
