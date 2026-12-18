@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=26">
+<link rel="stylesheet" href="style.css?v=27">
 </head>
 <body>
 <div class="wrap">
@@ -17,10 +17,14 @@
   <div id="gameSettings">
     <div class="card"><div class="label">Pool</div>
       <div class="row optrow" data-k="pool">
-        <button class="opt" data-v="cricket">Cricket legends<small>60 players</small></button>
-        <button class="opt" data-v="football">Football legends<small>58 players</small></button>
+        <button class="opt" data-v="football">Football<small>75 players, old and new</small></button>
+        <button class="opt" data-v="cricket">Cricket<small>60 players</small></button>
+        <button class="opt" data-v="house">Dream house<small>Home, location, pool, parking</small></button>
+        <button class="opt" data-v="garage">Dream garage<small>Cars, bikes, extras</small></button>
+        <button class="opt" data-v="holiday">Dream holiday<small>Place, stay, travel, food</small></button>
         <button class="opt" data-v="films">Bollywood movie night<small>60 films</small></button>
       </div>
+      <p class="hint">Football and cricket are judged on ability, career numbers and positions. The dream builds also get a room vote.</p>
     </div>
     <div class="card"><div class="label">How you pick</div>
       <div class="row optrow" data-k="style">
@@ -30,7 +34,7 @@
     </div>
     <div class="card"><div class="label">Picks per team</div>
       <div class="row optrow" data-k="size" data-num="1"><button class="opt" data-v="4">4</button><button class="opt" data-v="5">5</button><button class="opt" data-v="6">6</button></div>
-      <p class="hint">The judge adds up hidden ratings and takes 6 points off for each role a team leaves empty.</p>
+      <p class="hint">The judge takes 6 points off for each role or category a team leaves empty.</p>
     </div>
   </div>
 
@@ -56,6 +60,14 @@
       <button class="btn-big" id="draftGo">Draft</button>
       <button class="btn-big btn-ghost danger-gap host-only" id="dAuto">Pick for them</button>
     </div>
+    <div id="dVote" style="display:none">
+      <div class="label">Room vote</div>
+      <h1 style="margin:0 0 6px">Whose is best?</h1>
+      <p class="sub" id="voteNote"></p>
+      <div id="voteRows"></div>
+      <div class="order" id="voteWho"></div>
+      <button class="btn-big btn-ghost danger-gap host-only" id="closeVote">Close voting now</button>
+    </div>
     <div id="dVerdict" style="display:none">
       <div class="label">The judge's verdict</div>
       <h1 id="vTitle" style="margin:0 0 6px"></h1>
@@ -66,11 +78,11 @@
     </div>
   </section>
 </div>
-<script src="facets.js?v=26"></script>
+<script src="facets.js?v=27"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-<script src="net.js?v=26"></script>
-<script src="draftpools.js?v=26"></script>
-<script src="room.js?v=26"></script>
-<script src="draft.js?v=26"></script>
+<script src="net.js?v=27"></script>
+<script src="draftpools.js?v=27"></script>
+<script src="room.js?v=27"></script>
+<script src="draft.js?v=27"></script>
 </body>
 </html>

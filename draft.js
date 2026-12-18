@@ -20,44 +20,51 @@ function nextNominator() {
 function give(p, i, cost) { (G.squads[p] = G.squads[p] || []).push(i); G.taken[i] = p; if (G.style === "bid") { G.coins[p] -= cost; G.paid[i] = cost; } G.lastPick = { p, i, cost: cost || 0 }; }
 function advance() {
   G.lot = null; G.paused = false;
-  if (allFull()) return judge();
+  if (allFull()) return finish();
   if (G.style === "bid") { G.up = nextNominator(); G.phase = "nominate"; } else { G.pickN++; G.up = snakeTurn(); G.phase = "draft"; }
 }
+const votable = () => pool().kind === "build" && G.players.length >= 3;
+function finish() { G.lot = null; G.up = null; if (votable()) { H.votes = {}; G.voted = []; G.phase = "vote"; } else judge(); }
 function judge() {
-  const it = items(), roles = Object.keys(pool().roles), ideal = Math.min(G.size, roles.length);
+  const it = items(), kind = pool().kind, roles = Object.keys(pool().roles), ideal = Math.min(G.size, roles.length), votes = {};
+  if (kind === "build" && H.votes) Object.keys(H.votes).forEach(p => { votes[H.votes[p]] = (votes[H.votes[p]] || 0) + 1; });
   const rows = G.players.map(p => {
-    const sq = teamOfP(p), quality = sq.reduce((s, i) => s + it[i].v, 0), have = roles.filter(r => sq.some(i => it[i].r === r)), missing = roles.filter(r => !have.includes(r)).slice(0, Math.max(0, ideal - have.length));
+    const sq = teamOfP(p), quality = sq.reduce((s, i) => s + it[i].v, 0), bon = sq.map(i => draftBonus(kind, it[i])), career = bon.reduce((s, x) => s + x.b, 0), goals = bon.reduce((s, x) => s + (x.goals || 0), 0), tro = bon.reduce((s, x) => s + x.tro, 0), have = roles.filter(r => sq.some(i => it[i].r === r)), missing = roles.filter(r => !have.includes(r)).slice(0, Math.max(0, ideal - have.length));
     const pen = 6 * Math.max(0, ideal - have.length), sorted = sq.slice().sort((a, b) => it[b].v - it[a].v);
     let steal = null; if (G.style === "bid") sq.forEach(i => { const s = it[i].v - 70 - G.paid[i]; if (!steal || s > steal.s) steal = { i, s }; });
-    return { p, quality, pen, missing, total: quality - pen, best: sorted[0], worst: sorted[sorted.length - 1], steal: steal ? steal.i : null };
+    return { p, quality, career, goals, tro, votes: votes[p] || 0, pen, missing, total: quality + career - pen, best: sorted[0], worst: sorted[sorted.length - 1], steal: steal ? steal.i : null };
   }).sort((a, b) => b.total - a.total || b.quality - a.quality);
   const top = rows[0].total, winners = rows.filter(r => r.total === top).map(r => r.p);
   rows.forEach((r, k) => { r.rank = rows.findIndex(x => x.total === r.total) + 1; });
   winners.forEach(p => G.scores[p]++);
+  const topV = Math.max(0, ...rows.map(r => r.votes)), fav = topV ? rows.filter(r => r.votes === topV).map(r => r.p) : [];
+  fav.forEach(p => G.scores[p]++);
   let why = "";
   if (rows.length > 1 && winners.length === 1) {
     const a = rows[0], b = rows[1], gap = a.total - b.total;
-    why = b.quality > a.quality ? b.p + " drafted the bigger names, but leaving out a " + b.missing.map(r => pool().roles[r][0].toLowerCase()).join(" and a ") + " cost " + b.pen + " points."
-      : a.pen < b.pen && gap <= b.pen - a.pen ? "It came down to balance. " + b.p + " lost " + b.pen + " points for roles left empty."
+    const dq = a.quality - b.quality, dc = a.career - b.career, dp = b.pen - a.pen, big = Math.max(dq, dc, dp), sport = kind === "football" || kind === "cricket";
+    why = big === dp && dp > 0 ? "It came down to balance. " + b.p + " lost " + b.pen + " points with no " + b.missing.map(r => pool().roles[r][0].toLowerCase()).join(", no ") + "."
+      : big === dc && sport ? "The careers settled it. " + a.p + "'s team has " + (kind === "football" ? "about " + a.goals + " goals from its attackers and " + a.tro + " major trophies, against " + b.goals + " and " + b.tro + " for " + b.p : a.tro + " ICC titles and the bigger run and wicket totals") + "."
       : gap <= 5 ? "Only " + gap + " points in it. " + it[a.best].n + " made the difference." : a.p + " had the stronger " + pool().unit + "s from top to bottom.";
   } else if (winners.length > 1) why = "Dead level on points. The judge can't split them.";
-  G.verdict = { rows, winners, why }; G.phase = "verdict"; G.up = null;
+  G.verdict = { rows, winners, why, fav, voted: !!topV }; G.phase = "verdict"; G.up = null;
 }
 function startDraft() {
   G.squads = {}; G.taken = {}; G.paid = {}; G.coins = {}; G.players.forEach(p => { G.squads[p] = []; G.coins[p] = BUDGET; });
-  G.order = shuffle(G.players); G.pickN = 0; G.nomI = -1; G.lot = null; G.verdict = null; G.lastPick = null; G.round = (G.round || 0) + 1;
+  G.order = shuffle(G.players); G.pickN = 0; G.nomI = -1; G.lot = null; G.voted = []; G.verdict = null; G.lastPick = null; G.round = (G.round || 0) + 1;
   if (G.style === "bid") { G.up = nextNominator(); G.phase = "nominate"; } else { G.up = snakeTurn(); G.phase = "draft"; }
 }
 
 Room.init({
   id: "draft", title: "Draft 🏆", sub: "Build the best team from one shared pool. Take turns picking, or bid for each one. A built-in judge names the winner.",
   allowNoPhone: false, chat: true, react: true, settings: ["pool", "style", "size"],
-  defaults: { pool: "cricket", style: "turns", size: 5, squads: {}, taken: {}, paid: {}, coins: {}, order: [], pickN: 0, nomI: -1, up: null, lot: null, verdict: null, lastPick: null, round: 0, endAt: 0, paused: false, remaining: 0 },
+  defaults: { pool: "football", voted: [], style: "turns", size: 5, squads: {}, taken: {}, paid: {}, coins: {}, order: [], pickN: 0, nomI: -1, up: null, lot: null, verdict: null, lastPick: null, round: 0, endAt: 0, paused: false, remaining: 0 },
   canStart() { const most = Math.floor(draftItems(G.pool).length / G.size); return need(2) || (G.players.length > most ? "This pool only has enough for " + most + " players at " + G.size + " picks each. Pick a smaller team." : null); },
   begin() { G.round = 0; startDraft(); },
   onJoin(name) { if (G.phase !== "lobby" && G.phase !== "end" && !G.squads[name]) { G.squads[name] = []; G.coins[name] = BUDGET; if (!G.order.includes(name)) G.order.push(name); } },
   timed() { return G.phase === "bid"; },
   liveNote() { return "draft " + G.round; },
+  hideLive() { return G.phase === "vote"; },
   turn() { return G.phase === "draft" || G.phase === "nominate" ? G.up : null; },
   turnKey() { return G.round + "." + Object.keys(G.taken).length + G.phase; },
   turnHint() { return G.phase === "draft" ? "Pick one for your team" : "Choose who goes up for bidding"; },
@@ -84,6 +91,13 @@ Room.init({
         const free = it.map((x, i) => i).filter(i => G.taken[i] == null), mineR = teamOfP(G.up).map(i => it[i].r), want = free.filter(i => !mineR.includes(it[i].r));
         give(G.up, pick(want.length ? want : free), G.style === "bid" ? 1 : 0); advance(); break;
       }
+      case "vote": {
+        if (G.phase !== "vote" || !G.players.includes(a.from) || a.from === a.name || !G.players.includes(a.name) || H.votes[a.from]) return false;
+        H.votes[a.from] = a.name; G.voted = Object.keys(H.votes);
+        if (G.players.filter(p => !(G.away || []).includes(p)).every(p => H.votes[p])) judge();
+        break;
+      }
+      case "closevote": if (host && G.phase === "vote") judge(); else return false; break;
       case "newround": if (host && G.phase === "verdict") startDraft(); else return false; break;
       default: return false;
     }
@@ -94,19 +108,32 @@ Room.init({
     if (isHost && left <= 0) apply({ a: "sold", from: me, id: uid() });
   },
   render() {
-    const it = items(), P = pool(), roles = Object.keys(P.roles), ver = G.phase === "verdict", bid = G.style === "bid";
-    $("#dPlay").style.display = ver ? "none" : ""; $("#dVerdict").style.display = ver ? "" : "none";
+    const it = items(), P = pool(), roles = Object.keys(P.roles), ver = G.phase === "verdict", bid = G.style === "bid", voting = G.phase === "vote";
+    $("#dPlay").style.display = ver || voting ? "none" : ""; $("#dVerdict").style.display = ver ? "" : "none"; $("#dVote").style.display = voting ? "" : "none";
+    if (voting) {
+      const done = G.voted.includes(me), box = $("#voteRows"); box.innerHTML = "";
+      $("#voteNote").textContent = done ? "Vote sent. Waiting for the others." : "Vote for the best " + P.label.toLowerCase() + ". You can't pick your own. The room's favourite gets a bonus point.";
+      G.order.forEach(p => {
+        const c = el("div", "card vrow"), head = el("div", "vhead"); head.appendChild(el("b", "", p + (p === me ? " (you)" : ""))); c.appendChild(head);
+        const list = el("div", "vpicks"); teamOfP(p).forEach(i => { const row = el("div", "vpick"); row.appendChild(el("span", "", it[i].n)); row.appendChild(el("small", "", P.roles[it[i].r][0])); row.appendChild(el("b", "", "")); list.appendChild(row); }); c.appendChild(list);
+        if (p !== me && !done) { const b = el("button", "opt", "Vote for " + p); b.style.width = "100%"; b.style.marginTop = "10px"; b.onclick = () => send({ a: "vote", name: p }); c.appendChild(b); }
+        box.appendChild(c);
+      });
+      const who = $("#voteWho"); who.innerHTML = ""; G.players.forEach(p => who.appendChild(el("span", "chip " + (G.voted.includes(p) ? "done" : "todo"), (G.voted.includes(p) ? "✓ " : "… ") + p)));
+      $("#closeVote").style.display = isHost ? "" : "none"; return show("s-draft");
+    }
     if (ver) {
       const v = G.verdict, iWon = v.winners.includes(me);
       $("#vTitle").textContent = v.winners.length > 1 ? "It's a tie: " + v.winners.join(" and ") : (iWon ? "You win the draft" : v.winners[0] + " wins the draft");
-      $("#vWhy").textContent = v.why;
+      $("#vWhy").textContent = v.why + (v.voted ? " Room's favourite: " + v.fav.join(" and ") + " (+1)." : "");
+      const K = P.kind, sport = K === "football" || K === "cricket";
       const box = $("#vRows"); box.innerHTML = "";
       v.rows.forEach(r => {
         const c = el("div", "card vrow" + (v.winners.includes(r.p) ? " win" : "")), head = el("div", "vhead");
         head.appendChild(el("b", "", "#" + r.rank + " " + r.p + (r.p === me ? " (you)" : ""))); head.appendChild(el("span", "vtotal", String(r.total))); c.appendChild(head);
-        c.appendChild(el("p", "sub", "Quality " + r.quality + (r.pen ? " · no " + r.missing.map(x => P.roles[x][0].toLowerCase()).join(", no ") + " −" + r.pen : " · every role covered") + (bid ? " · " + G.coins[r.p] + " coins unspent" : "")));
+        c.appendChild(el("p", "sub", (K === "build" ? "Luxury " : "Quality ") + r.quality + (sport ? " · careers +" + r.career + (K === "football" ? " (about " + r.goals + " goals from attackers, " + r.tro + " trophies)" : " (" + r.tro + " ICC titles)") : "") + (v.voted ? " · " + r.votes + (r.votes === 1 ? " vote" : " votes") : "") + (r.pen ? " · no " + r.missing.map(x => P.roles[x][0].toLowerCase()).join(", no ") + " −" + r.pen : " · every role covered") + (bid ? " · " + G.coins[r.p] + " coins unspent" : "")));
         const list = el("div", "vpicks");
-        teamOfP(r.p).slice().sort((a, b) => it[b].v - it[a].v).forEach(i => { const row = el("div", "vpick"); row.appendChild(el("span", "", it[i].n)); row.appendChild(el("small", "", P.roles[it[i].r][0] + (bid ? " · paid " + G.paid[i] : ""))); row.appendChild(el("b", "", String(it[i].v))); list.appendChild(row); });
+        teamOfP(r.p).slice().sort((a, b) => it[b].v - it[a].v).forEach(i => { const row = el("div", "vpick"); row.appendChild(el("span", "", it[i].n)); const bo = draftBonus(K, it[i]); row.appendChild(el("small", "", P.roles[it[i].r][0] + (bo.t ? " · " + bo.t : "") + (bid ? " · paid " + G.paid[i] : ""))); row.appendChild(el("b", "", it[i].v + (bo.b ? "+" + bo.b : ""))); list.appendChild(row); });
         c.appendChild(list);
         if (bid && r.steal != null) c.appendChild(el("p", "sub", "Best buy: " + it[r.steal].n + " for " + G.paid[r.steal] + "."));
         box.appendChild(c);
@@ -158,4 +185,5 @@ Room.init({
 });
 $("#draftGo").onclick = () => { if (dSel < 0) return; send({ a: G.phase === "draft" ? "pick" : "nominate", i: dSel }); dSel = -1; };
 $("#nextRound").onclick = () => send({ a: "newround" });
+twoTap($("#closeVote"), "Tap again to close voting now", () => send({ a: "closevote" }));
 twoTap($("#dAuto"), "Tap again to pick at random for them", () => send({ a: "auto" }));
