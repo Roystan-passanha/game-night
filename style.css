@@ -442,3 +442,14 @@ body.leaving .wrap{opacity:0;transform:scale(.97);filter:blur(6px);transition:op
 #howBtn,#muteBtn{flex:none}#topInfo{flex:0 1 auto}
 .vpick{grid-template-columns:1fr 46px}.vpick small{grid-column:1;grid-row:2;margin-top:-4px}.vpick b{grid-column:2;grid-row:1}
 @media(min-width:760px){#hero3d{height:380px;left:-120px;right:-120px}body.has3d .hero{padding-top:340px}}
+.lot.mine{border-color:#f4f4f5;box-shadow:0 0 0 1px #f4f4f5 inset}
+.lotbid b{color:#ff6b6b}
+.lot.lead .lotbid b{color:#7ee0a8}
+.stepper{display:grid;grid-template-columns:56px 1fr 56px auto;gap:8px;align-items:center;margin-bottom:10px}
+.stepper button{min-height:52px;padding:0 14px;font-size:1.3rem;background:rgba(255,255,255,.1);color:var(--text);box-shadow:none;border:1px solid var(--line)}
+.stepper #amtMax{font-size:.9rem}
+.stepper b{text-align:center;font-family:"Inter Tight",Inter,sans-serif;font-size:2rem;font-weight:600;letter-spacing:-.03em}
+.bidbtns{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+.bidbtns button{min-height:56px}
+.chip.up{outline:2px solid #f4f4f5;outline-offset:1px}
+@media(min-width:760px){#dAll{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}}
