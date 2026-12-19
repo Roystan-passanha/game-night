@@ -500,3 +500,31 @@ body.leaving .wrap{opacity:0;transform:scale(.97);filter:blur(6px);transition:op
 .sbc.last{animation:sbflash 1s ease-out}
 @keyframes sbflash{from{box-shadow:0 0 0 6px rgba(255,255,255,.7)}to{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
 .sbgrid.small{max-width:230px;opacity:.95}
+.lotleft{display:flex;gap:12px;align-items:center;min-width:0}
+#lotArt{flex:none;width:76px}#lotArt svg{width:100%;height:auto;display:block;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+.popkit{width:min(46vw,200px)}.popkit svg{width:100%;height:auto;filter:drop-shadow(0 14px 24px rgba(0,0,0,.6))}
+.bidmore{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.bidmore .opt{min-width:0;min-height:44px;padding:4px;font-size:.95rem}
+
+/* home: three ways to show the games */
+.pickhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.views{display:flex;gap:4px;padding:3px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04)}
+.vbtn{min-height:0;width:38px;height:34px;padding:0;border-radius:7px;background:transparent;box-shadow:none;display:grid;place-items:center}
+.vbtn svg{width:17px;height:17px;fill:var(--muted)}
+.vbtn.on{background:#f4f4f5}.vbtn.on svg{fill:#0b0b0d}
+.games.view-grid{grid-template-columns:1fr 1fr;gap:10px}
+.games.view-grid .game{flex-direction:column;align-items:flex-start;gap:10px;padding:16px 14px;min-height:150px}
+.games.view-grid .game .tile{width:64px;height:64px;font-size:2rem}
+.games.view-grid .game h3{font-size:1.02rem;line-height:1.15}
+.games.view-grid .game p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.78rem}
+.games.view-grid .game .go{position:absolute;top:14px;right:14px;width:30px;height:30px;margin:0}
+.games.view-swipe{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding:4px 0 14px;margin:0 -20px;padding-left:20px;padding-right:20px;scrollbar-width:none}
+.games.view-swipe::-webkit-scrollbar{display:none}
+.games.view-swipe .game{flex:0 0 78%;max-width:340px;scroll-snap-align:center;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:30px 22px;min-height:330px;justify-content:center}
+.games.view-swipe .game .tile{width:120px;height:120px;font-size:3.6rem;border-radius:28px}
+.games.view-swipe .game h3{font-size:1.6rem}
+.games.view-swipe .game p{font-size:.95rem;max-width:26ch}
+.games.view-swipe .game .go{margin:6px 0 0;width:auto;height:auto;padding:12px 26px;border-radius:12px}
+.games.view-swipe a.game .go::before{content:"Play ";font-weight:500}
+@media(min-width:760px){.games.view-grid{grid-template-columns:repeat(4,1fr)}.games.view-swipe .game{flex-basis:300px}}
+.games.view-swipe .game .go{display:inline-flex;gap:8px;white-space:nowrap}

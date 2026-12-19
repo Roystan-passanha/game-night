@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=33">
+<link rel="stylesheet" href="style.css?v=34">
 </head>
 <body>
 <div class="wrap">
@@ -37,8 +37,15 @@
     <button class="mode" data-m="multi" role="tab"><b>With friends</b><small>Everyone joins on their own phone</small></button>
     <button class="mode" data-m="solo" role="tab"><b>On my own</b><small>Games you can play alone</small></button>
   </div>
-  <div class="label section-label" id="pickLabel">Pick a game to host</div>
-  <div class="games">
+  <div class="pickhead">
+    <div class="label section-label" id="pickLabel" style="margin:0">Pick a game to host</div>
+    <div class="views" role="group" aria-label="How the games are shown">
+      <button class="vbtn" data-view="grid" aria-label="Show games as a grid of tiles"><svg viewBox="0 0 20 20"><rect x="2" y="2" width="7" height="7" rx="2"/><rect x="11" y="2" width="7" height="7" rx="2"/><rect x="2" y="11" width="7" height="7" rx="2"/><rect x="11" y="11" width="7" height="7" rx="2"/></svg></button>
+      <button class="vbtn" data-view="swipe" aria-label="Show one game at a time to swipe through"><svg viewBox="0 0 20 20"><rect x="5" y="3" width="10" height="14" rx="2.5"/><rect x="0.5" y="5.5" width="2.5" height="9" rx="1.2"/><rect x="17" y="5.5" width="2.5" height="9" rx="1.2"/></svg></button>
+      <button class="vbtn" data-view="list" aria-label="Show games as a list"><svg viewBox="0 0 20 20"><rect x="2" y="3" width="16" height="3.4" rx="1.7"/><rect x="2" y="8.3" width="16" height="3.4" rx="1.7"/><rect x="2" y="13.6" width="16" height="3.4" rx="1.7"/></svg></button>
+    </div>
+  </div>
+  <div class="games view-grid" id="games">
     <a class="card game" href="charades.html">
       <div class="tile">🎬</div>
       <div><h3>Dumb Charades</h3><p>Bollywood or Hollywood. The wheel picks who acts. Beat the timer.</p></div>
@@ -112,10 +119,10 @@
   </div>
   <p class="foot">Built by Roystan Passanha</p>
 </div>
-<script src="facets.js?v=33"></script>
+<script src="facets.js?v=34"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-<script src="net.js?v=33"></script>
-<script src="hero3d.js?v=33"></script>
+<script src="net.js?v=34"></script>
+<script src="hero3d.js?v=34"></script>
 <script>
 const PAGES = { charades: "charades.html", mafia: "mafia.html", imposter: "imposter.html", truth: "truth.html", sketch: "sketch.html", heads: "heads.html", trivia: "trivia.html", chess: "chess.html", puzzles: "puzzles.html", password: "password.html", draft: "draft.html", whois: "whois.html", seabattle: "seabattle.html" };
 const PAGES_OK = p => Object.values(PAGES).includes(p);
@@ -143,6 +150,15 @@ if (window.gsap) {
   gsap.from(".nav", { y: -20, opacity: 0, duration: 0.6, ease: "power3.out" });
   gsap.from(".badge, .hero h1, .hero p, .joinbar", { y: 26, opacity: 0, filter: "blur(10px)", duration: 0.8, ease: "power3.out", stagger: 0.09, delay: 0.15, clearProps: "all" });
 }
+// three ways to look at the games: tiles, one at a time, or the list
+function setView(v) {
+  try { localStorage.setItem("gn_view", v); } catch (e) {}
+  const g = document.getElementById("games"); g.className = "games view-" + v; g.scrollLeft = 0;
+  document.querySelectorAll(".vbtn").forEach(b => { const on = b.dataset.view === v; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+}
+document.querySelectorAll(".vbtn").forEach(b => b.onclick = () => setView(b.dataset.view));
+let startView = "grid"; try { const sv = localStorage.getItem("gn_view"); if (sv === "swipe" || sv === "list") startView = sv; } catch (e) {}
+setView(startView);
 // one more step before the list: playing with friends, or alone
 function setMode(m) {
   try { localStorage.setItem("gn_mode", m); } catch (e) {}

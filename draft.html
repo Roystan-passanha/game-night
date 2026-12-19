@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=33">
+<link rel="stylesheet" href="style.css?v=34">
 </head>
 <body>
 <div class="wrap">
@@ -17,7 +17,7 @@
   <div id="gameSettings">
     <div class="card"><div class="label">Pool</div>
       <div class="row optrow" data-k="pool">
-        <button class="opt" data-v="footballnow">Football today<small>68 current players</small></button>
+        <button class="opt" data-v="footballnow">Football today<small>109 current players</small></button>
         <button class="opt" data-v="football">Football legends<small>75 players, old and new</small></button>
         <button class="opt" data-v="cricket">Cricket<small>60 players</small></button>
         <button class="opt" data-v="house">Dream house<small>Home, location, pool, parking</small></button>
@@ -43,11 +43,13 @@
     <div id="dPlay">
       <div class="label" id="dTag" style="margin:0 0 10px"></div>
       <div class="card lot" id="lotCard" style="display:none">
-        <div class="lothead"><div><div class="label" style="margin:0" id="lotRole"></div><div class="lotname" id="lotName"></div></div><div class="timer-pill" id="lotTime">12</div></div>
+        <div class="lothead"><div class="lotleft"><div id="lotArt" style="display:none"></div><div><div class="label" style="margin:0" id="lotRole"></div><div class="lotname" id="lotName"></div></div></div><div class="timer-pill" id="lotTime">12</div></div>
         <div class="lotbid"><b id="lotBid">$0</b><span id="lotBy"></span></div>
         <div class="order" id="lotWho" style="justify-content:flex-start;margin-bottom:10px"></div>
         <div id="bidBox">
           <div class="bidbtns"><button id="bidBtn">$1</button><button id="passBtn" class="btn-ghost">Pass</button></div>
+          <div class="label" id="bidMoreLabel" style="margin:12px 0 6px">Or jump straight to</div>
+          <div class="bidmore" id="bidMore"></div>
         </div>
         <p class="sub" id="bidWhy" style="margin:10px 0 0"></p>
       </div>
@@ -66,7 +68,6 @@
       <div id="dAll"></div>
       <button class="btn-big" id="draftGo">Draft</button>
       <button class="btn-big btn-ghost danger-gap host-only" id="dAuto">Pick for them</button>
-      <button class="btn-big btn-ghost danger-gap host-only" id="dSkip">Skip this item</button>
     </div>
     <div id="dVote" style="display:none">
       <div class="label">Room vote</div>
@@ -86,11 +87,12 @@
     </div>
   </section>
 </div>
-<script src="facets.js?v=33"></script>
+<script src="facets.js?v=34"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-<script src="net.js?v=33"></script>
-<script src="draftpools.js?v=33"></script>
-<script src="room.js?v=33"></script>
-<script src="draft.js?v=33"></script>
+<script src="net.js?v=34"></script>
+<script src="kit.js?v=34"></script>
+<script src="draftpools.js?v=34"></script>
+<script src="room.js?v=34"></script>
+<script src="draft.js?v=34"></script>
 </body>
 </html>

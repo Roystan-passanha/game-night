@@ -63,6 +63,7 @@ const D = () => DECKS[G.deck] || DECKS.faces, PPL = () => D().people, QS = () =>
 const CARD_COL = ["#3f6fd0", "#2f9e62", "#c24545", "#d08a2f", "#7a4fc0", "#2a9aa8"];
 function cardArt(i) {                             // a drawn face for the cartoon deck, initials on a colour for real people
   if (D().art) return faceSvg(i);
+  if (G.deck === "football") return kitSvg(PPL()[i].n, PPL()[i].n.split(/[\s.]+/).filter(Boolean).map(x => x[0]).slice(0, 2).join("").toUpperCase());
   const n = PPL()[i].n, ini = n.split(/[\s.]+/).filter(Boolean).map(w => w[0]).slice(0, 2).join("").toUpperCase();
   return '<svg viewBox="0 0 100 110" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="8" y="10" width="84" height="90" rx="18" fill="' + CARD_COL[i % CARD_COL.length] + '"/><text x="50" y="68" text-anchor="middle" font-family="Inter Tight,Inter,sans-serif" font-size="36" font-weight="600" fill="#fff">' + ini + "</text></svg>";
 }

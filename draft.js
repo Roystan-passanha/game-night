@@ -1,10 +1,11 @@
 /* Draft. Everyone builds a team from one shared pool, by taking turns (snake order) or by bidding dollars in an auction.
    The judge is built in: every pick has a hidden rating, and a team loses points for each role it leaves empty. */
-const BUDGET = 20, TURN_SECS = 15;
+const BUDGET = 20, TURN_SECS = 15, SKIPS = 3;
+const isKit = () => G.pool === "footballnow" || G.pool === "football", SHORT = { GK: "GK", DEF: "DEF", MID: "MID", FWD: "FWD" };
 let dPop = "";
 function lotPop(name, role, n) {          // each new item pops up in the middle of the screen before bidding starts
   let o = $("#lotPop"); if (!o) { o = el("div"); o.id = "lotPop"; document.body.appendChild(o); }
-  o.innerHTML = ""; const c = el("div", "popcard"); c.appendChild(el("small", "", "On the block · item " + String(n).padStart(2, "0"))); c.appendChild(el("b", "", name)); c.appendChild(el("span", "", role + " · bids start at $1")); o.appendChild(c);
+  o.innerHTML = ""; const c = el("div", "popcard"); c.appendChild(el("small", "", "On the block · item " + String(n).padStart(2, "0"))); if (isKit()) { const a = el("div", "popkit"); a.innerHTML = kitSvg(name, ""); c.appendChild(a); } c.appendChild(el("b", "", name)); c.appendChild(el("span", "", role + " · bids start at $1")); o.appendChild(c);
   o.classList.remove("on"); void o.offsetWidth; o.classList.add("on"); sfx("phase"); buzz(30); clearTimeout(lotPop.t); lotPop.t = setTimeout(() => o.classList.remove("on"), 1200);
 }
 let ITEMS = [], itemsKey = "", dSel = -1, dRole = "ALL", dLot = "", dAmt = 1;
@@ -80,7 +81,7 @@ function judge() {
   G.verdict = { rows, winners, why, fav, voted: !!topV }; G.phase = "verdict"; G.up = null;
 }
 function startDraft() {
-  G.squads = {}; G.taken = {}; G.paid = {}; G.coins = {}; G.players.forEach(p => { G.squads[p] = []; G.coins[p] = BUDGET; });
+  G.squads = {}; G.taken = {}; G.paid = {}; G.coins = {}; G.skips = {}; G.players.forEach(p => { G.squads[p] = []; G.coins[p] = BUDGET; G.skips[p] = SKIPS; });
   G.order = shuffle(G.players); G.pickN = 0; G.lotN = 0; G.note = ""; H.deck = null; H.seen = {}; G.lot = null; G.voted = []; G.verdict = null; G.lastPick = null; G.round = (G.round || 0) + 1;
   if (G.style === "bid") nextLot(); else { G.up = snakeTurn(); G.phase = "draft"; }
 }
@@ -88,10 +89,10 @@ function startDraft() {
 Room.init({
   id: "draft", title: "Draft 🏆", sub: "Build the best team from one shared pool. Take turns picking, or bid for each one. A built-in judge names the winner.",
   allowNoPhone: false, chat: true, react: true, settings: ["pool", "style", "size"],
-  defaults: { pool: "footballnow", voted: [], style: "bid", size: 5, squads: {}, taken: {}, paid: {}, coins: {}, order: [], pickN: 0, lotN: 0, note: "", up: null, lot: null, verdict: null, lastPick: null, round: 0, endAt: 0, paused: false, remaining: 0 },
+  defaults: { pool: "footballnow", voted: [], style: "bid", size: 5, squads: {}, taken: {}, paid: {}, coins: {}, order: [], pickN: 0, lotN: 0, note: "", skips: {}, up: null, lot: null, verdict: null, lastPick: null, round: 0, endAt: 0, paused: false, remaining: 0 },
   canStart() { const most = Math.floor(draftItems(G.pool).length / G.size); return need(2) || (G.players.length > most ? "This pool only has enough for " + most + " players at " + G.size + " picks each. Pick a smaller team." : null); },
   begin() { G.round = 0; startDraft(); },
-  onJoin(name) { if (G.phase !== "lobby" && G.phase !== "end" && !G.squads[name]) { G.squads[name] = []; G.coins[name] = BUDGET; if (!G.order.includes(name)) G.order.push(name); } },
+  onJoin(name) { if (G.phase !== "lobby" && G.phase !== "end" && !G.squads[name]) { G.squads[name] = []; G.coins[name] = BUDGET; G.skips[name] = SKIPS; if (!G.order.includes(name)) G.order.push(name); } },
   timed() { return G.phase === "bid"; },
   liveNote() { return "draft " + G.round; },
   hideLive() { return G.phase === "vote"; },
@@ -109,9 +110,17 @@ Room.init({
         const Lt = G.lot; if (G.phase !== "bid" || !Lt || a.from !== G.up || a.from === Lt.by || !(a.amt > Lt.bid) || a.amt > maxBid(a.from) || a.amt !== Math.floor(a.amt)) return false;
         Lt.bid = a.amt; Lt.by = a.from; G.up = Lt.in[(Lt.in.indexOf(a.from) + 1) % Lt.in.length]; settle(); break;
       }
-      case "pass": if (G.phase === "bid" && G.lot && a.from === G.up && a.from !== G.lot.by) leave(a.from); else return false; break;
-      case "timeout": if (host && G.phase === "bid" && G.lot) leave(G.up); else return false; break;           // too slow counts as a pass
-      case "skiplot": if (host && G.phase === "bid" && G.lot) { G.note = items()[G.lot.i].n + " was skipped."; nextLot(); } else return false; break;
+      case "pass": {                             // letting the top bidder have it is free; saying no to an item nobody has bid on uses one of your skips
+        const Lt = G.lot; if (G.phase !== "bid" || !Lt || a.from !== G.up || a.from === Lt.by) return false;
+        if (!Lt.by) { if (!(G.skips[a.from] > 0)) return false; G.skips[a.from]--; }
+        leave(a.from); break;
+      }
+      case "timeout": {                          // too slow counts as a pass. With no skips left and no bid yet, it counts as a $1 bid instead
+        const Lt = G.lot, p = G.up; if (!host || G.phase !== "bid" || !Lt) return false;
+        if (!Lt.by && !(G.skips[p] > 0)) { Lt.bid = 1; Lt.by = p; G.up = Lt.in[(Lt.in.indexOf(p) + 1) % Lt.in.length]; settle(); }
+        else { if (!Lt.by) G.skips[p]--; leave(p); }
+        break;
+      }
       case "auto": {                           // host moves things on when someone has gone quiet
         if (!host || G.phase !== "draft") return false;
         const free = it.map((x, i) => i).filter(i => G.taken[i] == null), mineR = teamOfP(G.up).map(i => it[i].r), want = free.filter(i => !mineR.includes(it[i].r));
@@ -173,7 +182,7 @@ Room.init({
     $("#lotCard").style.display = G.phase === "bid" ? "" : "none"; $("#dPoolWrap").style.display = bid ? "none" : "";
     if (G.phase === "bid") {
       const x = it[lot.i], lead = lot.by === me, cap = maxBid(me), full = slotsLeft(me) <= 0, mine = G.up === me, out = lot.passed.includes(me);
-      $("#lotName").textContent = x.n; $("#lotRole").textContent = "On the block · item " + String(lot.n).padStart(2, "0") + " · " + P.roles[x.r][0];
+      $("#lotName").textContent = x.n; $("#lotArt").style.display = isKit() ? "" : "none"; if (isKit() && $("#lotArt").dataset.n !== x.n) { $("#lotArt").dataset.n = x.n; $("#lotArt").innerHTML = kitSvg(x.n, SHORT[x.r] || ""); } $("#lotRole").textContent = "On the block · item " + String(lot.n).padStart(2, "0") + " · " + P.roles[x.r][0];
       $("#lotBid").textContent = lot.bid ? "$" + lot.bid : "$0"; $("#lotBy").textContent = lot.by ? (lead ? "current bid · you" : "current bid · " + lot.by) : "no bids yet";
       $("#lotCard").classList.toggle("lead", lead); $("#lotCard").classList.toggle("mine", mine);
       const who = $("#lotWho"); who.innerHTML = "";
@@ -181,8 +190,15 @@ Room.init({
       if (dPop !== G.round + "." + lot.n) { dPop = G.round + "." + lot.n; lotPop(x.n, P.roles[x.r][0], lot.n); }
       const key = lot.n + "." + lot.bid; if (dLot !== key) { if (dLot.split(".")[0] === String(lot.n) && !lead) { sfx("move"); buzz(20); } dLot = key; dAmt = lot.bid + 1; }
       $("#bidBox").style.display = mine ? "" : "none";
-      if (mine) { $("#bidBtn").textContent = "$" + (lot.bid + 1); $("#passBtn").textContent = lot.by ? lot.by + " can have " + (P.unit === "player" ? "him" : "it") : "No bid"; }
-      $("#bidWhy").textContent = mine ? "One tap raises the bid by $1. You have $" + G.coins[me] + " and can go up to $" + cap + "."
+      if (mine) {
+        const left = G.skips[me] || 0, must = !lot.by && left <= 0;
+        $("#bidBtn").textContent = "$" + (lot.bid + 1); $("#passBtn").disabled = must;
+        $("#passBtn").textContent = lot.by ? lot.by + " can have " + (P.unit === "player" ? "him" : "it") : must ? "No skips left" : "No bid (" + left + " left)";
+        const more = $("#bidMore"); more.innerHTML = "";
+        for (let amt = lot.bid + 2; amt <= cap; amt++) { const b = el("button", "opt", "$" + amt); b.onclick = () => send({ a: "bid", amt }); more.appendChild(b); }
+        $("#bidMoreLabel").style.display = more.children.length ? "" : "none";
+      }
+      $("#bidWhy").textContent = mine ? (!lot.by && (G.skips[me] || 0) <= 0 ? "You have used all " + SKIPS + " skips, so you must bid on this one. " : "") + "You have $" + G.coins[me] + " and can bid up to $" + cap + "."
         : full ? "Your team is full. You are watching." : lead ? "You hold the top bid. It is yours if the others pass." : out ? (cap <= lot.bid ? "You are out: you can't go above $" + cap + " on this one." : "You passed on this one.") : "Waiting for " + G.up + " to bid or pass.";
     }
     // status
@@ -208,8 +224,8 @@ Room.init({
     go.textContent = dSel < 0 ? "Tap a " + P.unit + " to pick" : "Draft " + it[dSel].n;
     // everyone
     const all = $("#dAll"); all.innerHTML = "";
-    G.order.forEach(p => { const c = el("div", "dteam" + (p === G.up ? " up" : "")); c.appendChild(el("b", "", p + (p === me ? " (you)" : "") + (bid ? " · $" + G.coins[p] + " left" : "") + " · " + teamOfP(p).length + "/" + G.size)); c.appendChild(el("small", "", teamOfP(p).map(i => it[i].n + (bid ? " ($" + G.paid[i] + ")" : "")).join(", ") || "No picks yet")); all.appendChild(c); });
-    $("#dAuto").style.display = isHost && !myGo && G.phase === "draft" ? "" : "none"; $("#dSkip").style.display = isHost && G.phase === "bid" ? "" : "none";
+    G.order.forEach(p => { const c = el("div", "dteam" + (p === G.up ? " up" : "")); c.appendChild(el("b", "", p + (p === me ? " (you)" : "") + (bid ? " · $" + G.coins[p] + " left · " + (G.skips[p] || 0) + " skips" : "") + " · " + teamOfP(p).length + "/" + G.size)); c.appendChild(el("small", "", teamOfP(p).map(i => it[i].n + (bid ? " ($" + G.paid[i] + ")" : "")).join(", ") || "No picks yet")); all.appendChild(c); });
+    $("#dAuto").style.display = isHost && !myGo && G.phase === "draft" ? "" : "none";
     $("#dAuto").textContent = "Pick for " + G.up;
     show("s-draft");
   }
@@ -217,7 +233,6 @@ Room.init({
 $("#draftGo").onclick = () => { if (dSel < 0) return; send({ a: "pick", i: dSel }); dSel = -1; };
 $("#bidBtn").onclick = () => { if (G.lot) send({ a: "bid", amt: G.lot.bid + 1 }); };
 $("#passBtn").onclick = () => send({ a: "pass" });
-twoTap($("#dSkip"), "Tap again to skip this item for everyone", () => send({ a: "skiplot" }));
 $("#nextRound").onclick = () => send({ a: "newround" });
 twoTap($("#closeVote"), "Tap again to close voting now", () => send({ a: "closevote" }));
 twoTap($("#dAuto"), "Tap again to pick at random for them", () => send({ a: "auto" }));
