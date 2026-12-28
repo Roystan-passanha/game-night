@@ -8,11 +8,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=34">
+<link rel="stylesheet" href="style.css?v=35">
 </head>
 <body>
 <div class="wrap">
-  <div class="nav"><b>Game Night</b><span>13 games live</span></div>
+  <div class="nav"><b>Game Night</b><span>15 games live</span></div>
 
   <div class="hero">
     <div id="hero3d" aria-hidden="true"></div>
@@ -86,6 +86,16 @@
       <div><h3>Sea Battle</h3><p>Two players. Hide five ships, take turns firing, sink the whole fleet.</p></div>
       <span class="go">→</span>
     </a>
+    <a class="card game" href="hilo.html" data-solo="Two names, one number. Tap whoever has more and build a streak." data-multi="Two names, one number. Tap whoever has more goals, runs, titles or metres.">
+      <div class="tile">📈</div>
+      <div><h3>Higher or Lower</h3><p>Two names, one number. Tap whoever has more goals, runs, titles or metres.</p></div>
+      <span class="go">→</span>
+    </a>
+    <a class="card game" href="topten.html" data-solo="A ranked list with the names hidden. Type as many as you can before time runs out." data-multi="A ranked list with the names hidden. Race the room to name them.">
+      <div class="tile">🔟</div>
+      <div><h3>Name the Top 10</h3><p>A ranked list with the names hidden. Race the room to name them.</p></div>
+      <span class="go">→</span>
+    </a>
     <a class="card game" href="draft.html">
       <div class="tile">🏆</div>
       <div><h3>Draft</h3><p>Bid for a football team, a dream house, a garage or a holiday. A built-in judge picks the winner.</p></div>
@@ -119,12 +129,12 @@
   </div>
   <p class="foot">Built by Roystan Passanha</p>
 </div>
-<script src="facets.js?v=34"></script>
+<script src="facets.js?v=35"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-<script src="net.js?v=34"></script>
-<script src="hero3d.js?v=34"></script>
+<script src="net.js?v=35"></script>
+<script src="hero3d.js?v=35"></script>
 <script>
-const PAGES = { charades: "charades.html", mafia: "mafia.html", imposter: "imposter.html", truth: "truth.html", sketch: "sketch.html", heads: "heads.html", trivia: "trivia.html", chess: "chess.html", puzzles: "puzzles.html", password: "password.html", draft: "draft.html", whois: "whois.html", seabattle: "seabattle.html" };
+const PAGES = { charades: "charades.html", mafia: "mafia.html", imposter: "imposter.html", truth: "truth.html", sketch: "sketch.html", heads: "heads.html", trivia: "trivia.html", chess: "chess.html", puzzles: "puzzles.html", password: "password.html", draft: "draft.html", whois: "whois.html", seabattle: "seabattle.html", hilo: "hilo.html", topten: "topten.html" };
 const PAGES_OK = p => Object.values(PAGES).includes(p);
 const codeIn = document.getElementById("hubCode"), err = document.getElementById("hubErr");
 function hubJoin() {

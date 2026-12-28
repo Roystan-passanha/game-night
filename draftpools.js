@@ -47,6 +47,10 @@ const DRAFT_POOLS = {
     FOOD: ["Food", "Michelin-star dinner:95,Private chef:92,Rooftop restaurant:86,Beach barbecue:82,Local family dinner:80,All-inclusive buffet:78,Street food only:68,Instant noodles:40"],
     EXTRA: ["Extras", "Unlimited spending money:98,Extra week off:92,Bring five friends:90,Free upgrades:86,Personal photographer:84,Tour guide:76,Travel insurance:60,No phone signal:55"] } }
 };
+/* stat pools come straight from the ranked lists: the judge simply adds up the real numbers */
+if (typeof LISTS !== "undefined") [["ucl", "Champions League scorers", "Scorer"], ["wcruns", "Cricket World Cup run scorers", "Batter"], ["wickets", "Cricket wicket takers", "Bowler"]].forEach(([k, label, role]) => {
+  DRAFT_POOLS[k] = { label, unit: "player", kind: "stat", stat: LISTS[k].unit, roles: { ALL: [role, listItems(k).map(x => x.n + ":" + x.v).join(",")] } };
+});
 /* flat list for a pool: [{n: name, r: role key, v: rating, s: extra numbers}] in a fixed order, so every phone agrees on the numbers */
 function draftItems(key) {
   const out = [], p = DRAFT_POOLS[key];

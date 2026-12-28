@@ -528,3 +528,24 @@ body.leaving .wrap{opacity:0;transform:scale(.97);filter:blur(6px);transition:op
 .games.view-swipe a.game .go::before{content:"Play ";font-weight:500}
 @media(min-width:760px){.games.view-grid{grid-template-columns:repeat(4,1fr)}.games.view-swipe .game{flex-basis:300px}}
 .games.view-swipe .game .go{display:inline-flex;gap:8px;white-space:nowrap}
+
+/* higher or lower */
+.hlcard{width:100%;min-height:118px;padding:18px 16px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:var(--card);color:var(--text);border:1.5px solid var(--line);box-shadow:var(--glass-hi);text-align:center}
+.hlcard b{font-family:"Inter Tight",Inter,sans-serif;font-size:clamp(1.5rem,7vw,2.1rem);font-weight:600;letter-spacing:-.03em;line-height:1.1}
+.hlcard span{color:var(--muted);font-size:.95rem}
+.hlcard small{color:var(--muted);font-size:.78rem}
+.hlcard:disabled{opacity:1}
+.hlcard.on{border-color:#f4f4f5;box-shadow:0 0 0 1px #f4f4f5 inset}
+.hlcard.right{border-color:#7ee0a8;background:rgba(126,224,168,.12)}.hlcard.right span{color:#7ee0a8;font-weight:500;font-size:1.15rem}
+.hlcard.wrong{opacity:.6}.hlcard.wrong span{font-size:1.15rem}
+.hlor{text-align:center;color:var(--muted);font-size:.8rem;letter-spacing:.2em;text-transform:uppercase;margin:8px 0}
+#hlTime.low,#ttTime.low{background:var(--red);color:#fff;border-color:var(--red)}
+/* name the top 10 */
+.ttrow{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;padding:10px 12px;margin-bottom:5px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04)}
+.ttn{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:rgba(255,255,255,.1);font-size:.78rem;color:var(--muted)}
+.ttrow b{font-weight:500;color:var(--muted);letter-spacing:.1em}
+.ttrow small{color:var(--muted);font-size:.8rem;text-align:right}
+.ttrow.got{border-color:rgba(126,224,168,.6);background:rgba(126,224,168,.1)}.ttrow.got b{color:var(--text);letter-spacing:0}
+.ttrow.missed b{color:var(--muted);letter-spacing:0}
+.ttrow.new{animation:sbflash 1s ease-out}
+.hlcard,.hlcard:hover,.hlcard:disabled,.hlcard:active{background:var(--card);color:var(--text);transform:none}.hlcard.right,.hlcard.right:hover{background:rgba(126,224,168,.12)}.hlcard.wrong b{color:var(--muted)}

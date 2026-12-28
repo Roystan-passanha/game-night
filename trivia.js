@@ -19,10 +19,16 @@ function mathQs() {            // made fresh every game, so they never run out
   }
   return out;
 }
+function recQs() {                               // built from the ranked lists: four names, pick the one with the biggest number
+  const out = [];
+  listKeys("all", true).forEach(k => { const it = listItems(k), L = LISTS[k]; for (let n = 0; n < 6; n++) { const four = shuffle(it).slice(0, 4).sort((a, b) => b.v - a.v); if (four.length < 4 || four[0].v === four[1].v) continue; out.push({ q: [L.top, four[0].n, four[1].n, four[2].n, four[3].n], c: "Records", k: "r:" + k + four.map(x => x.n).sort().join() }); } });
+  return out;
+}
 function poolFor(cat) {
   let all = [];
   Object.keys(TRIVIA).forEach(k => { if (cat === "mixed" || cat === k) TRIVIA[k].q.forEach(q => all.push({ q, c: TRIVIA[k].label, k: q[0] })); });
   if (cat === "mixed" || cat === "flags") all = all.concat(flagQs());
+  if (cat === "records") all = all.concat(recQs()); else if (cat === "mixed") all = all.concat(shuffle(recQs()).slice(0, 12));
   if (cat === "maths") all = all.concat(mathQs()); else if (cat === "mixed") all = all.concat(mathQs().slice(0, 12));
   return all;
 }

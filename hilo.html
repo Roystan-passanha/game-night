@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08080a">
+<title>Higher or Lower | Game Night</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=35">
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="index.html">← Games</a><span id="topInfo"></span></div>
+
+  <div id="gameSettings">
+    <div class="card"><div class="label">Lists from</div>
+      <div class="row optrow" data-k="group">
+        <button class="opt" data-v="all">Everything</button><button class="opt" data-v="football">Football</button><button class="opt" data-v="cricket">Cricket</button><button class="opt" data-v="world">The world</button>
+      </div>
+    </div>
+    <div class="card"><div class="label">Questions</div>
+      <div class="row optrow" data-k="rounds" data-num="1"><button class="opt" data-v="10">10</button><button class="opt" data-v="15">15</button><button class="opt" data-v="20">20</button></div>
+    </div>
+  </div>
+
+  <section id="s-hilo" class="screen">
+    <div class="drawhead"><div class="label" id="hlCount" style="margin:0"></div><div class="timer-pill" id="hlTime">12</div></div>
+    <h1 id="hlAsk" style="margin:10px 0 14px;font-size:1.7rem"></h1>
+    <button class="hlcard" id="hlA"></button>
+    <div class="hlor">or</div>
+    <button class="hlcard" id="hlB"></button>
+    <p class="sub center" id="hlStatus" style="margin:14px auto 10px;min-height:1.4em"></p>
+    <div class="order" id="hlWho"></div>
+  </section>
+</div>
+<script src="facets.js?v=35"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="net.js?v=35"></script>
+<script src="lists.js?v=35"></script>
+<script src="room.js?v=35"></script>
+<script src="hilo.js?v=35"></script>
+</body>
+</html>

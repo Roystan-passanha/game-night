@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08080a">
+<title>Name the Top 10 | Game Night</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=35">
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="index.html">← Games</a><span id="topInfo"></span></div>
+
+  <div id="gameSettings">
+    <div class="card"><div class="label">Lists from</div>
+      <div class="row optrow" data-k="group">
+        <button class="opt" data-v="all">Everything</button><button class="opt" data-v="football">Football</button><button class="opt" data-v="cricket">Cricket</button><button class="opt" data-v="world">The world</button>
+      </div>
+    </div>
+    <div class="card"><div class="label">Lists in a game</div>
+      <div class="row optrow" data-k="count" data-num="1"><button class="opt" data-v="3">3</button><button class="opt" data-v="5">5</button><button class="opt" data-v="7">7</button></div>
+    </div>
+    <div class="card"><div class="label">Time per list</div>
+      <div class="row optrow" data-k="secs" data-num="1"><button class="opt" data-v="60">1 minute</button><button class="opt" data-v="90">1 min 30</button><button class="opt" data-v="120">2 minutes</button></div>
+    </div>
+  </div>
+
+  <section id="s-topten" class="screen">
+    <div class="drawhead"><div class="label" id="ttCount" style="margin:0"></div><div class="timer-pill" id="ttTime">1:30</div></div>
+    <h1 id="ttTitle" style="margin:10px 0 4px;font-size:1.6rem"></h1>
+    <p class="hint" id="ttUnit" style="margin:0 0 12px"></p>
+    <div class="card" id="ttAct">
+      <label class="label" for="ttIn">Name one. A surname is enough</label>
+      <div class="row"><input id="ttIn" type="text" maxlength="40" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="e.g. Messi"><button id="ttBtn">Guess</button></div>
+      <p class="err" id="ttErr" style="margin-bottom:0"></p>
+      <div class="order" id="ttMiss" style="justify-content:flex-start;margin-top:8px"></div>
+    </div>
+    <div id="ttRows"></div>
+    <p class="sub center" id="ttStatus" style="margin:12px auto;min-height:1.4em"></p>
+    <button class="btn-big" id="nextRound" style="display:none">Next list</button>
+    <button class="btn-big btn-ghost danger-gap host-only" id="ttStop">Stop the clock</button>
+  </section>
+</div>
+<script src="facets.js?v=35"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="net.js?v=35"></script>
+<script src="lists.js?v=35"></script>
+<script src="room.js?v=35"></script>
+<script src="topten.js?v=35"></script>
+</body>
+</html>

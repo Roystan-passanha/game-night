@@ -165,8 +165,8 @@ Room.init({
       const box = $("#vRows"); box.innerHTML = "";
       v.rows.forEach(r => {
         const c = el("div", "card vrow" + (v.winners.includes(r.p) ? " win" : "")), head = el("div", "vhead");
-        head.appendChild(el("b", "", "#" + r.rank + " " + r.p + (r.p === me ? " (you)" : ""))); head.appendChild(el("span", "vtotal", String(r.total))); c.appendChild(head);
-        c.appendChild(el("p", "sub", (K === "build" ? "Luxury " : "Quality ") + r.quality + (sport ? " · careers +" + r.career + (K === "football" ? " (about " + r.goals + " goals from attackers, " + r.tro + " trophies)" : " (" + r.tro + " ICC titles)") : "") + (v.voted ? " · " + r.votes + (r.votes === 1 ? " vote" : " votes") : "") + (r.pen ? " · no " + r.missing.map(x => P.roles[x][0].toLowerCase()).join(", no ") + " −" + r.pen : " · every role covered") + (bid ? " · $" + G.coins[r.p] + " unspent" : "")));
+        head.appendChild(el("b", "", "#" + r.rank + " " + r.p + (r.p === me ? " (you)" : ""))); head.appendChild(el("span", "vtotal", listNum(r.total))); c.appendChild(head);
+        c.appendChild(el("p", "sub", (K === "build" ? "Luxury " : K === "stat" ? "Total " + P.stat + ": " : "Quality ") + listNum(r.quality) + (sport ? " · careers +" + r.career + (K === "football" ? " (about " + r.goals + " goals from attackers, " + r.tro + " trophies)" : " (" + r.tro + " ICC titles)") : "") + (v.voted ? " · " + r.votes + (r.votes === 1 ? " vote" : " votes") : "") + (r.pen ? " · no " + r.missing.map(x => P.roles[x][0].toLowerCase()).join(", no ") + " −" + r.pen : K === "stat" ? "" : " · every role covered") + (bid ? " · $" + G.coins[r.p] + " unspent" : "")));
         const list = el("div", "vpicks");
         teamOfP(r.p).slice().sort((a, b) => it[b].v - it[a].v).forEach(i => { const row = el("div", "vpick"); row.appendChild(el("span", "", it[i].n)); const bo = draftBonus(K, it[i]); row.appendChild(el("small", "", P.roles[it[i].r][0] + (bo.t ? " · " + bo.t : "") + (bid ? " · paid $" + G.paid[i] : ""))); row.appendChild(el("b", "", it[i].v + (bo.b ? "+" + bo.b : ""))); list.appendChild(row); });
         c.appendChild(list);
