@@ -18,16 +18,16 @@ function randomFleet() {                          // five ships, never overlappi
     if (ok) return fleet;
   }
 }
-let myFleet = null, fleetFor = "", sbSel = -1, sbShip = -1, sbHz = true;
+let myFleet = null, fleetFor = "", sbSel = -1, sbShip = -1, sbHz = true, sbFrom = -1;
 const unplaced = () => myFleet.filter(s => !s.cells.length).length;
 function sbPlaceAt(i) {                           // placing by hand: tap a ship to lift it, tap a square to put the chosen ship down from there
   const at = myFleet.findIndex(s => s.cells.includes(i));
-  if (sbShip < 0) { if (at >= 0) { myFleet[at].cells = []; sbShip = at; } else toast("Pick a ship from the list first"); return render(); }
+  if (sbShip < 0) { if (at >= 0) { sbFrom = Math.min(...myFleet[at].cells); sbHz = myFleet[at].cells.length < 2 || myFleet[at].cells[1] - myFleet[at].cells[0] === 1; myFleet[at].cells = []; sbShip = at; } else toast("Pick a ship from the list first"); return render(); }
   const len = SHIPS[sbShip][1], r = Math.floor(i / SN), c = i % SN, cells = [];
   if (sbHz ? c + len > SN : r + len > SN) { toast("The " + SHIPS[sbShip][0] + " does not fit there. Try another square or turn it."); return; }
   for (let k = 0; k < len; k++) cells.push(sbHz ? i + k : i + k * SN);
   if (myFleet.some((s, n) => n !== sbShip && s.cells.some(x => cells.includes(x)))) { toast("Another ship is in the way."); return; }
-  myFleet[sbShip].cells = cells; sbShip = myFleet.findIndex(s => !s.cells.length); render();
+  myFleet[sbShip].cells = cells; sbFrom = -1; sbShip = myFleet.findIndex(s => !s.cells.length); render();
 }
 const SINK_LINES = ["Blub blub. The {s} has left the chat.", "The {s} is a submarine now.", "The {s} went to check on the fish.", "Captain of the {s} would like a refund.", "The {s} has found a new home: the sea bed.", "The {s} is now a reef. The crabs say thanks.", "The {s} took an early bath.", "Somebody tell the {s} that boats are meant to float."];
 function sbSunkPop(title, ship, mineLost) {       // a ship tips over and goes under, with bubbles
@@ -123,7 +123,7 @@ Room.init({
       if (placing) {
         const row = $("#sbShips"); row.innerHTML = "";
         SHIPS.forEach((sh, n) => { const b = el("button", "opt" + (n === sbShip ? " on" : "") + (myFleet[n].cells.length ? " placed" : ""), sh[0] + " · " + sh[1]); b.onclick = () => { myFleet[n].cells = []; sbShip = n; render(); }; row.appendChild(b); });
-        $("#sbTurn").textContent = sbHz ? "Pointing across →  (tap to turn)" : "Pointing down ↓  (tap to turn)";
+        $("#sbTurn").textContent = sbHz ? "Direction: across →   Tap to change" : "Direction: down ↓   Tap to change";
       }
       $("#sbMine").classList.toggle("small", ph !== "place");
     }
@@ -139,7 +139,7 @@ Room.init({
 });
 $("#sbShuffle").onclick = () => { myFleet = randomFleet(); sbShip = -1; render(); };
 $("#sbClear").onclick = () => { myFleet.forEach(s => { s.cells = []; }); sbShip = 0; render(); };
-$("#sbTurn").onclick = () => { sbHz = !sbHz; render(); };
+$("#sbTurn").onclick = () => { sbHz = !sbHz; if (sbShip >= 0 && sbFrom >= 0) sbPlaceAt(sbFrom); else render(); };       // a ship lifted off the grid turns where it was
 $("#sbGo").onclick = () => {
   if (G.phase === "place") { if (unplaced()) return; store.set("gn_sb", { k: room + "." + G.rnd, f: myFleet }); send({ a: "fleet", ships: myFleet }); }
   else if (sbSel >= 0) { send({ a: "fire", i: sbSel }); sbSel = -1; }
