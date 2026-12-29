@@ -18,7 +18,26 @@ function randomFleet() {                          // five ships, never overlappi
     if (ok) return fleet;
   }
 }
-let myFleet = null, fleetFor = "", sbSel = -1;
+let myFleet = null, fleetFor = "", sbSel = -1, sbShip = -1, sbHz = true;
+const unplaced = () => myFleet.filter(s => !s.cells.length).length;
+function sbPlaceAt(i) {                           // placing by hand: tap a ship to lift it, tap a square to put the chosen ship down from there
+  const at = myFleet.findIndex(s => s.cells.includes(i));
+  if (sbShip < 0) { if (at >= 0) { myFleet[at].cells = []; sbShip = at; } else toast("Pick a ship from the list first"); return render(); }
+  const len = SHIPS[sbShip][1], r = Math.floor(i / SN), c = i % SN, cells = [];
+  if (sbHz ? c + len > SN : r + len > SN) { toast("The " + SHIPS[sbShip][0] + " does not fit there. Try another square or turn it."); return; }
+  for (let k = 0; k < len; k++) cells.push(sbHz ? i + k : i + k * SN);
+  if (myFleet.some((s, n) => n !== sbShip && s.cells.some(x => cells.includes(x)))) { toast("Another ship is in the way."); return; }
+  myFleet[sbShip].cells = cells; sbShip = myFleet.findIndex(s => !s.cells.length); render();
+}
+const SINK_LINES = ["Blub blub. The {s} has left the chat.", "The {s} is a submarine now.", "The {s} went to check on the fish.", "Captain of the {s} would like a refund.", "The {s} has found a new home: the sea bed.", "The {s} is now a reef. The crabs say thanks.", "The {s} took an early bath.", "Somebody tell the {s} that boats are meant to float."];
+function sbSunkPop(title, ship, mineLost) {       // a ship tips over and goes under, with bubbles
+  let o = $("#sbPop"); if (!o) { o = el("div"); o.id = "sbPop"; document.body.appendChild(o); }
+  o.innerHTML = ""; o.className = mineLost ? "lost" : "";
+  const sky = el("div", "sbsky"); sky.appendChild(el("b", "", title)); sky.appendChild(el("span", "", pick(SINK_LINES).replace("{s}", ship))); o.appendChild(sky);
+  const boat = el("div", "sbboat", "🚢"); o.appendChild(boat); o.appendChild(el("div", "sbsplash", "💦"));
+  const sea = el("div", "sbsea"); for (let k = 0; k < 9; k++) { const b = el("i", "", k % 3 ? "🫧" : "🐟"); b.style.left = (8 + k * 10 + Math.random() * 6) + "%"; b.style.animationDelay = (0.5 + Math.random() * 1.1) + "s"; b.style.fontSize = (0.9 + Math.random() * 1.2) + "rem"; sea.appendChild(b); } o.appendChild(sea);
+  void o.offsetWidth; o.classList.add("on"); clearTimeout(sbSunkPop.t); sbSunkPop.t = setTimeout(() => o.classList.remove("on"), 2900);
+}
 const sbOther = p => G.vs[0] === p ? G.vs[1] : G.vs[0];
 function sbStart() {
   G.rnd = (G.rnd || 0) + 1; H.fleet = {}; G.ready = []; G.shots = {}; G.sunk = {}; G.vs.forEach(p => { G.shots[p] = {}; G.sunk[p] = []; }); G.res = null; G.last = null;
@@ -83,11 +102,11 @@ Room.init({
   },
   tick() { if (isHost && G.phase === "play" && G.turn === SBOT && Date.now() > (G.botAt || 0)) apply({ a: "botgo", from: me, id: uid() }); },
   render() {
-    const key = room + "." + G.rnd; if (fleetFor !== key) { fleetFor = key; const sv = store.get("gn_sb", null); myFleet = sv && sv.k === key ? sv.f : randomFleet(); sbSel = -1; }
+    const key = room + "." + G.rnd; if (fleetFor !== key) { fleetFor = key; const sv = store.get("gn_sb", null); myFleet = sv && sv.k === key ? sv.f : randomFleet(); sbSel = -1; sbShip = -1; }
     const P = G.vs.includes(me), ph = G.phase, foe = P ? sbOther(me) : G.vs[1], view = P ? me : G.vs[0], st = $("#sbStatus"), go = $("#sbGo");
     $("#sbScore").textContent = G.vs.map(p => p + " " + (G.wins[p] || 0)).join("  ·  ") + (G.target > 1 ? "  ·  first to " + G.target : "");
     const placing = ph === "place" && P && !G.ready.includes(me), myTurn = ph === "play" && G.turn === me, over = ph === "result";
-    $("#sbFoeWrap").style.display = ph === "place" ? "none" : ""; $("#sbShuffle").style.display = placing ? "" : "none"; go.style.display = placing || myTurn ? "" : "none"; $("#nextRound").style.display = over && (P || isHost) ? "" : "none";
+    $("#sbFoeWrap").style.display = ph === "place" ? "none" : ""; $("#sbPlace").style.display = placing ? "" : "none"; go.style.display = placing || myTurn ? "" : "none"; $("#nextRound").style.display = over && (P || isHost) ? "" : "none";
     // their waters: where I have fired
     if (ph !== "place") {
       const sh = G.shots[view] || {}, sunk = new Set([].concat(...(G.sunk[view] || []).map(s => s.cells))), shown = over && G.res.fleets[sbOther(view)] ? new Set([].concat(...G.res.fleets[sbOther(view)].map(s => s.cells))) : new Set();
@@ -100,21 +119,29 @@ Room.init({
     if (P) {
       const mine = new Set([].concat(...myFleet.map(s => s.cells))), inc = G.shots[foe] || {}, lost = new Set([].concat(...(G.sunk[foe] || []).map(s => s.cells)));
       $("#sbMineLabel").textContent = "Your fleet" + (ph === "place" ? "" : " · " + (G.sunk[foe] || []).length + " of 5 lost");
-      sbGrid($("#sbMine"), i => ({ c: (lost.has(i) ? "sunk" : inc[i] === "h" ? "hit" : inc[i] === "m" ? "miss" : mine.has(i) ? "ship" : "") + (G.last && G.last.by === foe && G.last.i === i ? " last" : ""), t: inc[i] === "h" ? "✕" : inc[i] === "m" ? "•" : "" }), null);
+      sbGrid($("#sbMine"), i => ({ c: (lost.has(i) ? "sunk" : inc[i] === "h" ? "hit" : inc[i] === "m" ? "miss" : mine.has(i) ? "ship" : "") + (G.last && G.last.by === foe && G.last.i === i ? " last" : ""), t: inc[i] === "h" ? "✕" : inc[i] === "m" ? "•" : "" }), placing ? sbPlaceAt : null);
+      if (placing) {
+        const row = $("#sbShips"); row.innerHTML = "";
+        SHIPS.forEach((sh, n) => { const b = el("button", "opt" + (n === sbShip ? " on" : "") + (myFleet[n].cells.length ? " placed" : ""), sh[0] + " · " + sh[1]); b.onclick = () => { myFleet[n].cells = []; sbShip = n; render(); }; row.appendChild(b); });
+        $("#sbTurn").textContent = sbHz ? "Pointing across →  (tap to turn)" : "Pointing down ↓  (tap to turn)";
+      }
       $("#sbMine").classList.toggle("small", ph !== "place");
     }
     $("#sbMineWrap").style.display = P ? "" : "none";
     const L = G.last, lt = L ? (L.by === me ? "You" : L.by) + " fired at " + cellName(L.i) + ": " + (L.sunk ? "sank the " + L.sunk + "!" : L.hit ? "hit!" : "miss.") + " " : "";
-    if (ph === "place") { st.textContent = !P ? "The players are placing their ships." : placing ? "This is your fleet. Shuffle until you like it, then lock it in." : "Fleet locked. Waiting for " + foe + "."; if (placing) { go.disabled = false; go.textContent = "Lock in my fleet"; } }
+    if (ph === "place") { st.textContent = !P ? "The players are placing their ships." : placing ? (sbShip >= 0 ? "Tap a square on your grid to put the " + SHIPS[sbShip][0] + " (" + SHIPS[sbShip][1] + " squares) there." : unplaced() ? "Pick a ship from the list, then tap a square." : "This is your fleet. Tap a ship to move it, or lock it in.") : "Fleet locked. Waiting for " + foe + "."; if (placing) { go.disabled = unplaced() > 0; go.textContent = unplaced() ? "Place all 5 ships first (" + unplaced() + " left)" : "Lock in my fleet"; } }
     else if (ph === "play") { st.textContent = lt + (myTurn ? (L && L.by === me && L.hit ? "Fire again." : "Your shot.") : P ? "Waiting for " + G.turn + "." : G.turn + " is aiming."); if (myTurn) { go.disabled = sbSel < 0; go.textContent = sbSel < 0 ? "Tap a square to aim" : "Fire at " + cellName(sbSel); } }
     else if (over) { st.textContent = (G.res.winner === me ? "You sank the whole fleet. You win the battle." : G.res.winner + " sank the whole fleet."); party("sb" + G.rnd, G.res.winner === me); }
-    if (L && sbGrid.seen !== G.rnd + "." + L.by + L.i) { sbGrid.seen = G.rnd + "." + L.by + L.i; sfx(L.sunk ? "good" : L.hit ? "turn" : "move"); if (L.hit && L.by !== me && P) buzz([60, 40, 60]); }
+    if (L && sbGrid.seen !== G.rnd + "." + L.by + L.i) { sbGrid.seen = G.rnd + "." + L.by + L.i; sfx(L.sunk ? "good" : L.hit ? "turn" : "move"); if (L.hit && L.by !== me && P) buzz([60, 40, 60]);
+      if (L.sunk) sbSunkPop(L.by === me ? "You sank " + sbOther(L.by) + "'s " + L.sunk + "!" : P && sbOther(L.by) === me ? L.by + " sank your " + L.sunk + "!" : L.by + " sank the " + L.sunk + "!", L.sunk, P && sbOther(L.by) === me); }
     show("s-sea");
   }
 });
-$("#sbShuffle").onclick = () => { myFleet = randomFleet(); render(); };
+$("#sbShuffle").onclick = () => { myFleet = randomFleet(); sbShip = -1; render(); };
+$("#sbClear").onclick = () => { myFleet.forEach(s => { s.cells = []; }); sbShip = 0; render(); };
+$("#sbTurn").onclick = () => { sbHz = !sbHz; render(); };
 $("#sbGo").onclick = () => {
-  if (G.phase === "place") { store.set("gn_sb", { k: room + "." + G.rnd, f: myFleet }); send({ a: "fleet", ships: myFleet }); }
+  if (G.phase === "place") { if (unplaced()) return; store.set("gn_sb", { k: room + "." + G.rnd, f: myFleet }); send({ a: "fleet", ships: myFleet }); }
   else if (sbSel >= 0) { send({ a: "fire", i: sbSel }); sbSel = -1; }
 };
 $("#nextRound").onclick = () => send({ a: "newround" });
