@@ -454,3 +454,43 @@ const TRIVIA_MORE = {
 };
 Object.keys(TRIVIA_MORE).forEach(k => { if (TRIVIA[k]) TRIVIA[k].q.push(...TRIVIA_MORE[k]); });
 [["Kuwait","KW"],["Bahrain","BH"],["Oman","OM"],["Jordan","JO"],["Lebanon","LB"],["Iran","IR"],["Iraq","IQ"],["Morocco","MA"],["Kenya","KE"],["Ghana","GH"],["Ethiopia","ET"],["Poland","PL"],["Ukraine","UA"],["Belgium","BE"],["Austria","AT"],["Denmark","DK"],["Finland","FI"],["Ireland","IE"],["Czechia","CZ"],["Hungary","HU"],["Chile","CL"],["Colombia","CO"],["Peru","PE"],["Cuba","CU"],["Jamaica","JM"],["Vietnam","VN"],["Malaysia","MY"],["Philippines","PH"],["Bhutan","BT"],["Maldives","MV"]].forEach(f => { if (!FLAGS.some(x => x[1] === f[1])) FLAGS.push(f); });
+
+/* Geography facts: heights, depths, lengths and counts */
+TRIVIA.geofacts = { label: "Geography facts", q: [
+  ["How tall is Mount Everest?", "8,849 metres", "7,849 metres", "8,126 metres", "9,449 metres"],
+  ["How deep is the Mariana Trench at its deepest point?", "About 11,000 metres", "About 6,000 metres", "About 8,000 metres", "About 14,000 metres"],
+  ["How long is the River Nile?", "About 6,650 km", "About 4,200 km", "About 5,400 km", "About 8,100 km"],
+  ["How big is the Sahara Desert?", "About 9 million sq km", "About 3 million sq km", "About 6 million sq km", "About 14 million sq km"],
+  ["How far is it around the Earth at the equator?", "About 40,000 km", "About 25,000 km", "About 32,000 km", "About 51,000 km"],
+  ["How wide is the Earth from side to side?", "About 12,700 km", "About 6,400 km", "About 9,800 km", "About 21,000 km"],
+  ["How far away is the Moon from the Earth?", "About 384,000 km", "About 150,000 km", "About 38,000 km", "About 1 million km"],
+  ["How much of the Earth's surface is covered by water?", "About 71%", "About 51%", "About 61%", "About 85%"],
+  ["How many countries are members of the United Nations?", "193", "165", "179", "206"],
+  ["How tall is Angel Falls, the highest waterfall in the world?", "979 metres", "479 metres", "679 metres", "1,279 metres"],
+  ["How deep is Lake Baikal, the deepest lake in the world?", "1,642 metres", "642 metres", "1,042 metres", "2,442 metres"],
+  ["How far below sea level is the shore of the Dead Sea?", "About 430 metres", "About 130 metres", "About 230 metres", "About 730 metres"],
+  ["How tall is the Burj Khalifa?", "828 metres", "628 metres", "728 metres", "928 metres"],
+  ["How long is the Great Wall of China, counting all its sections?", "About 21,000 km", "About 6,000 km", "About 11,000 km", "About 35,000 km"],
+  ["How tall is Mount Kilimanjaro?", "5,895 metres", "4,895 metres", "6,895 metres", "7,895 metres"],
+  ["How tall is K2, the second highest mountain?", "8,611 metres", "8,011 metres", "8,311 metres", "8,811 metres"],
+  ["What is the hottest air temperature ever recorded on Earth?", "56.7°C", "49.9°C", "61.3°C", "66.8°C"],
+  ["What is the coldest air temperature ever recorded on Earth?", "−89.2°C", "−59.2°C", "−69.2°C", "−109.2°C"],
+  ["How many time zones does Russia have?", "11", "5", "7", "9"],
+  ["How many countries are there in Africa?", "54", "44", "48", "61"],
+  ["How big is Russia, the largest country?", "About 17 million sq km", "About 10 million sq km", "About 13 million sq km", "About 24 million sq km"],
+  ["How big is Vatican City, the smallest country?", "Less than 1 sq km", "About 5 sq km", "About 20 sq km", "About 60 sq km"],
+  ["How long is the Suez Canal?", "About 193 km", "About 93 km", "About 293 km", "About 393 km"],
+  ["How long is the Panama Canal?", "About 82 km", "About 32 km", "About 152 km", "About 232 km"],
+  ["How long are the Andes, the longest mountain range on land?", "About 7,000 km", "About 3,000 km", "About 5,000 km", "About 10,000 km"],
+  ["How tall is Mount Fuji?", "3,776 metres", "2,776 metres", "4,776 metres", "5,776 metres"],
+  ["How deep is the Grand Canyon at its deepest?", "About 1,800 metres", "About 600 metres", "About 1,100 metres", "About 3,000 metres"],
+  ["How tall is the Statue of Unity in India, the tallest statue in the world?", "182 metres", "93 metres", "128 metres", "240 metres"],
+  ["How many emirates make up the UAE?", "7", "5", "6", "9"],
+  ["How big is India?", "About 3.3 million sq km", "About 1.3 million sq km", "About 2.3 million sq km", "About 5.3 million sq km"],
+  ["How long is the Yangtze, the longest river in Asia?", "About 6,300 km", "About 3,300 km", "About 4,800 km", "About 7,900 km"],
+  ["How tall is Aconcagua, the highest mountain in South America?", "6,961 metres", "5,461 metres", "6,161 metres", "7,761 metres"],
+  ["How tall is Denali, the highest mountain in North America?", "6,190 metres", "4,690 metres", "5,390 metres", "7,090 metres"],
+  ["How tall is Mount Elbrus, the highest mountain in Europe?", "5,642 metres", "4,142 metres", "4,842 metres", "6,442 metres"],
+  ["How many oceans are there?", "5", "3", "4", "7"],
+  ["How much of the Earth's surface does the Pacific Ocean cover?", "About 30%", "About 12%", "About 20%", "About 45%"]
+] };
